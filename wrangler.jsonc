@@ -3,7 +3,8 @@
 // this project's own Cloudflare token in .env (see .env.example).
 {
   "$schema": "./node_modules/wrangler/config-schema.json",
-  "name": "maison-portrait",
+  // The Worker's name in the Maison Portrait Cloudflare account (Workers & Pages).
+  "name": "maisonportrait",
   "compatibility_date": "2026-12-17",
   "assets": {
     "directory": "./dist",
