@@ -1,7 +1,28 @@
-# Maison Portrait photo booth
+# Maison Portrait: home, shop and photo booth
 
-The Maison Portrait online photo booth, rebuilt as a normal project so it can grow.
-Everything runs in the visitor's browser. No photo is uploaded anywhere and there is no server to pay for.
+The Maison Portrait site, rebuilt as a normal project so it can grow. It has three parts:
+
+- **Home** (`/`): her brand page. Her sign reads from top to bottom: COME IN and BE YOU greet, then the last two lines are the two ways in. **Take three** opens the photo booth, **Keep them** opens the shop.
+- **Photo booth** (`/booth`): the online booth. It runs in the visitor's browser. No photo is uploaded anywhere.
+- **Shop** (`/shop`): the keychain for an instant print and the archive book for strips. Products, prices, stock and orders live in Shopify, and buyers pay on Shopify's checkout. See [The shop](#the-shop-shopify).
+
+There is no server of our own to pay for.
+
+## Pages
+
+| Address | Page |
+|---|---|
+| `/` | Home. On the first visit of a session her logo writes itself in, her face drawing turns into place, then the sign and the two doors appear |
+| `/booth` | The photo booth (its front page is her booth facade with ENTER) |
+| `/shop` | The shop |
+| `/shop/keychain`, `/shop/archive-book` | One product. Any product handle from Shopify works here |
+| `/birthday`, `/new-year`, `/christmas` | The booth, started on that occasion |
+| `/liwa` | Her Liwa booth (see below) |
+| `/?event=...` | A private booth for an event (old links keep working) |
+
+The booth's front page has a back arrow to the home page, and after a guest saves her photos the save sheet offers the keychain. A private event link and the Liwa booth stand on their own: no way home, no shop. Any other address shows a "This page is not here" page.
+
+The home page and the shop load first and light; the booth's code (camera, looks, prints) loads only when someone heads to the booth, and the home page fetches it ahead of time while the guest reads.
 
 ## Run it
 
@@ -16,13 +37,29 @@ The camera only works on `localhost` or on an `https://` address. To test on a r
 
 ## Hosting (Cloudflare)
 
-The site is hosted on Cloudflare as static files (Workers Static Assets, free plan). The settings are in `wrangler.jsonc`. The booth's domain, maisonportraite.com, is registered at Namecheap, and its nameservers point to Cloudflare. Her older domain, maisonportrait.com (no "e"), is registered at Name.com and still shows the old booth on Netlify. Moving it needs her Name.com login. Until the domain is switched on in `wrangler.jsonc` (the `routes` lines), the booth is published only on its free workers.dev address. There's no database: photos stay on the guest's phone.
+The site is hosted on Cloudflare as static files (Workers Static Assets, free plan). The settings are in `wrangler.jsonc`. The booth's domain, maisonportraite.com, is registered at Namecheap, and its nameservers point to Cloudflare. Her older domain, maisonportrait.com (no "e"), is registered at Name.com and still shows the old booth on Netlify. Moving it needs her Name.com login. The domain is switched on in `wrangler.jsonc` (the `routes` lines). There's no database: photos stay on the guest's phone, and the shop's products and orders are kept by Shopify.
 
 Everything runs in its own Cloudflare account, made for Maison Portrait. `npm run deploy` reads the account ID and token from `.env` (copy `.env.example`), and it stops if they are missing. That way it never publishes with a Cloudflare login that another project left on the computer. Keep `.env` private.
 
 The code is in the private GitHub repo `maisonportrait/maisonportrait`. Connect it in Cloudflare (Workers & Pages > Import a repository, build command `npm run build`, deploy command `npx wrangler deploy`), and every push to `main` goes live by itself. `.node-version` makes Cloudflare build with Node 22.
 
 `netlify.toml` is left from the first demo and is not used by Cloudflare.
+
+## The shop (Shopify)
+
+Shopify keeps the products, prices, stock, orders and customers. The site shows the products in her design, keeps the bag on the buyer's phone, and when she taps **Checkout** it hands the bag to Shopify's own checkout page, where she pays through Shopify Payments. Shopify works out delivery and sends the order emails. A headless shop must check out on Shopify's page; that is Shopify's rule, and it is also the safest place to take card payments.
+
+**Preview (now).** Until Shopify is connected, the shop shows the two products with ink drawings in her style, sample prices (AED 35 and AED 95) and sample colours. A line at the top of every shop page says they are samples, and the bag's button reads "Checkout opens soon".
+
+**To connect it** (once the Shopify account is open):
+
+1. Shopify admin > Sales channels > add **Headless** (free) > Create storefront > Storefront API. Copy the **public** access token. Never use the private token: the site is public.
+2. Put the token and the shop's `.myshopify.com` address in `src/config/shop.ts`, then push. Nothing else changes in the code.
+3. Give the products the handles the site expects, `keychain` and `archive-book` (Products > the product > Search engine listing > URL handle), and make them available on the Headless channel. Any other product on that channel shows in the shop too, after these two.
+4. In Shopify: add her product photos (the drawings step aside as soon as a product has a photo), prices, and options such as colours (a colour can have its own photo; choosing it shows that photo), plus shipping rates, taxes and her policies.
+5. Shopify Payments in the UAE needs a trade licence or freelancer permit, an Emirates ID and an AED bank account. Until it is set up, Shopify's checkout cannot take real payments.
+
+The site keeps its own short line under each product's name and the "Holds" detail (`src/shop/catalog.ts`); the name, description, photos, prices and stock come from Shopify. A colour that is sold out shows crossed out, and its button reads "Sold out". When a buyer comes back after paying, her bag empties itself.
 
 ## Occasion cards
 
@@ -65,7 +102,7 @@ A private event link (`?event=`) is never dressed for the season. To turn the sc
 
 ### Liwa (her event at Mezair'ah Fort)
 
-A booth of its own for Maison Portrait in Liwa, opened from `maisonportrait.com/liwa`. Put that link in the QR code at the stand. The main site does not show Liwa at all: no looks, papers or sticker group.
+A booth of its own for Maison Portrait in Liwa, opened from `maisonportraite.com/liwa`. Put that link in the QR code at the stand. The main site does not show Liwa at all: no looks, papers or sticker group.
 
 - **Landing page:** her poster (`public/papers/liwa-poster.jpg`) fills the phone, with the stars twinkling, the big gold star breathing and the lamp inside the booth glowing. ENTER (or a tap on the booth's doorway) walks the guest into the booth.
 - **Camera permission and "creating your portraits":** the green night sky with gold stars over pink and lavender dunes. The permission page ends on her diamond border; on "creating your portraits" the booth wears the arched wood sign from the poster.
@@ -79,13 +116,14 @@ After the event the link keeps working. To take it down, delete the Liwa block i
 Links the owner can use:
 
 ```
-https://maisonportrait.com/liwa                   her Liwa booth (for the QR code at the stand)
-https://maisonportrait.com/?occasion=birthday     start on the Birthday cards whatever the date
-https://maisonportrait.com/?date=2027-12-02       see what the booth will look like on that day
-https://maisonportrait.com/?event=Sara%20%26%20Tom&sub=12%20June%202027    private booth for an event
+https://maisonportraite.com/liwa                      her Liwa booth (for the QR code at the stand)
+https://maisonportraite.com/birthday                  start on the Birthday cards whatever the date
+https://maisonportraite.com/booth?date=2027-12-02     see what the booth will look like on that day
+https://maisonportraite.com/?event=Sara%20%26%20Tom&sub=12%20June%202027    private booth for an event
+https://maisonportraite.com/shop/keychain             straight to the keychain (for an Instagram story)
 ```
 
-Occasion ids: `christmas`, `birthday`, `new-year`, `liwa`. Any id works as `?occasion=id` or as `/id`. An old link with an id that no longer exists simply opens the normal booth.
+Occasion ids: `christmas`, `birthday`, `new-year`, `liwa`. Any id works as `/id` or as `/booth?occasion=id`. An old `?occasion=` link with an id that no longer exists simply opens the normal booth.
 
 ## Add things without touching the engine
 
@@ -113,6 +151,10 @@ These pages show everything at once, to check a change before it goes live. They
 
 ## Where things are
 
+- `src/App.tsx` picks the page from the address; `src/router.tsx` changes pages in place, with a soft cross-fade where the phone supports it.
+- `src/site` holds the home page, the top bar with the bag, the footer and the "not here" page. `src/site.css` styles them and the shop, phone first.
+- `src/shop` holds the shop: the pages, the bag, the drawings of the products (`Art.tsx`), the preview catalog (`catalog.ts`) and the Shopify connection (`shopify.ts`). The connection settings are in `src/config/shop.ts`.
+- `src/BoothApp.tsx` runs the photo booth, screen by screen.
 - `src/engine/filter.ts` draws every look with one WebGL shader. The live camera preview and the saved photo use the same code.
 - `src/engine/compose.ts` builds the print and the Instagram story picture.
 - `src/engine/ornaments.ts` draws the occasion decorations (lanterns, bunting, flowers, garlands, fireworks, balloons).
@@ -121,10 +163,11 @@ These pages show everything at once, to check a change before it goes live. They
 - `src/ui/Liwa.tsx` draws the Liwa landing page (her poster) and the dunes.
 - `src/screens` holds the screens: landing, camera permission, booth, developing, studio, save sheet.
 - `src/engine/cards.ts` draws the two Birthday cards and the Liwa card.
-- `public/brand` holds her logo and drawings, taken from the live site. Replace them with the original files when she sends them.
+- `public/brand` holds her logo and drawings, taken from the live site. Replace them with the original files when she sends them. The `.webp` copies are lighter versions for the screen; the saved prints use the full-size PNGs.
 - `public/papers` holds the picture papers, the Starlight frame and her Liwa poster. Zèbre is drawn by us. The others come from pictures the owner sent; make sure she has the right to print them before selling prints.
 
 ## Before it goes live
 
 - Ask the owner to read every Arabic greeting and word in `src/config/occasions.ts`. They were written with care, but she is the native speaker and it is her name on the card.
 - Test on a real iPhone and a real Android phone, including from the Instagram link.
+- Shop: her product photos, real prices and colours, the size of print the keychain holds, how many strips the archive book holds, delivery (UAE only? cost? pickup at events?) and her return policy, all entered in Shopify. Then place one test order with Shopify's test mode before opening the shop.

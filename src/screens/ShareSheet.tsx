@@ -3,6 +3,7 @@ import { BRAND, assetsReady, renderStory, renderStrip } from '../engine/compose'
 import { TEMPLATES, renderGif, renderVideo, videoType } from '../engine/motion';
 import { canShare, download, isTouch, share, toBlob } from '../engine/save';
 import { IconClose, IconDownload, IconShare } from '../ui/icons';
+import { Link } from '../router';
 import type { Design, EventInfo, Session } from '../types';
 
 type Mode = 'print' | 'story' | 'gif';
@@ -19,16 +20,19 @@ interface Props {
   session: Session;
   design: Design;
   event: EventInfo | null;
+  /** Once the guest has saved, point her to the keychain in the shop. */
+  shop: boolean;
   onClose: () => void;
 }
 
-export function ShareSheet({ session, design, event, onClose }: Props) {
+export function ShareSheet({ session, design, event, shop, onClose }: Props) {
   const [mode, setMode] = useState<Mode>('print');
   const [template, setTemplate] = useState(TEMPLATES[0].id);
   const [format, setFormat] = useState<Format>('gif');
   const [made, setMade] = useState<Record<string, Made>>({});
   const [progress, setProgress] = useState('');
   const [note, setNote] = useState('');
+  const [saved, setSaved] = useState(false);
   const urls = useRef<string[]>([]);
   const video = useRef(videoType());
 
@@ -101,11 +105,12 @@ export function ShareSheet({ session, design, event, onClose }: Props) {
     if (!ready) return;
     if (shareable) {
       const done = await share(ready.blob, ready.file, `Made at ${BRAND.handle}`);
-      if (done) setNote(`Saved. Tag ${BRAND.handle} so we can see it.`);
+      if (done) { setNote(`Saved. Tag ${BRAND.handle} so we can see it.`); setSaved(true); }
       return;
     }
     download(ready.blob, ready.file);
     setNote(`Saved as ${ready.file}.`);
+    setSaved(true);
   }
 
   const isVideo = ready?.blob.type.startsWith('video/');
@@ -150,12 +155,14 @@ export function ShareSheet({ session, design, event, onClose }: Props) {
           {shareable ? <><IconShare /> SAVE OR SHARE</> : <><IconDownload /> DOWNLOAD</>}
         </button>
         {shareable && ready && (
-          <button type="button" className="link-caps" onClick={() => download(ready.blob, ready.file)}>DOWNLOAD THE FILE</button>
+          <button type="button" className="link-caps" onClick={() => { download(ready.blob, ready.file); setSaved(true); }}>DOWNLOAD THE FILE</button>
         )}
         <p className="sheet-note" aria-live="polite">
           {ready && note ? note : isTouch() && !isVideo ? 'If the button does nothing, press and hold the picture and choose Save.' : ''}
         </p>
-        <a className="sheet-tag" href={BRAND.instagram} target="_blank" rel="noopener">Share it and tag {BRAND.handle}</a>
+        {shop && saved
+          ? <Link className="sheet-shop" to="/shop/keychain">Keep it on your keys: see the keychain</Link>
+          : <a className="sheet-tag" href={BRAND.instagram} target="_blank" rel="noopener">Share it and tag {BRAND.handle}</a>}
       </div>
     </div>
   );

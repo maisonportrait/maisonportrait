@@ -37,6 +37,8 @@ interface Props {
   /** The occasion from the link (/liwa), shown first everywhere. */
   pinned: string | null;
   startTab: Tab;
+  /** Offer the keychain from the shop once the guest has saved her photos. */
+  shop: boolean;
   onRetake: () => void;
 }
 
@@ -86,7 +88,7 @@ function swatch(f: Frame, card?: string): CSSProperties {
   return { background: f.bg };
 }
 
-export function Studio({ session, design, patch, event, now, pinned, startTab, onRetake }: Props) {
+export function Studio({ session, design, patch, event, now, pinned, startTab, shop, onRetake }: Props) {
   const [tab, setTab] = useState<Tab>(startTab);
   const [tray, setTray] = useState<Tray>('art');
   const [selected, setSelected] = useState<string | null>(null);
@@ -559,7 +561,7 @@ export function Studio({ session, design, patch, event, now, pinned, startTab, o
         ))}
       </nav>
 
-      {sharing && <ShareSheet session={session} design={design} event={event} onClose={() => setSharing(false)} />}
+      {sharing && <ShareSheet session={session} design={design} event={event} shop={shop} onClose={() => setSharing(false)} />}
     </main>
   );
 }

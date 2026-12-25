@@ -18,6 +18,9 @@ export const IconDownload = icon(<path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3" />
 export const IconShare = icon(<path d="M12 15V3M8 7l4-4 4 4M5 12v8h14v-8" />);
 export const IconClose = icon(<path d="M6 6l12 12M18 6L6 18" />);
 export const IconTrash = icon(<path d="M5 7h14M10 7V4.500h4V7M7 7l1 12.500h8L17 7" />);
+export const IconBag = icon(<><path d="M5.500 8.500h13l-1 11.500h-11l-1-11.500z" /><path d="M9 8.500V7a3 3 0 0 1 6 0v1.500" /></>);
+export const IconPlus = icon(<path d="M12 6v12M6 12h12" />);
+export const IconMinus = icon(<path d="M6 12h12" />);
 export const IconTurn = icon(<path d="M5 19L19 5M19 5h-6M19 5v6M5 19h6M5 19v-6" />);
 export const IconSpark = () => (
   <svg width="20" height="20" viewBox="0 0 100 100" aria-hidden><path fill="currentColor" d="M50 4C54 34 66 46 96 50 66 54 54 66 50 96 46 66 34 54 4 50 34 46 46 34 50 4Z" /></svg>

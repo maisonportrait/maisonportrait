@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { BRAND, isArabic } from '../engine/compose';
-import { IconArrow, IconInstagram } from '../ui/icons';
+import { IconArrow, IconBack, IconInstagram } from '../ui/icons';
+import { Link } from '../router';
 import { ChristmasNight, Garland, Gifts, Land, SantaHat, SnowCap, SnowDrift, Strands, Tree, Wreath, type Scene } from '../ui/Festive';
 import { LiwaLanding } from '../ui/Liwa';
 import type { EventInfo } from '../types';
@@ -8,7 +9,8 @@ import type { EventInfo } from '../types';
 export function Wordmark({ small = false }: { small?: boolean }) {
   return (
     <div className={'wordmark' + (small ? ' is-small' : '')}>
-      <img src={BRAND.logo} alt="Maison Portrait" />
+      {/* The light copy of the logo for the screen. The saved prints draw the full-size one. */}
+      <img src="/brand/wordmark.webp" alt="Maison Portrait" width="900" height="190" />
       {!small && <div className="wordmark-sub">DIGITAL PHOTO BOOTH</div>}
     </div>
   );
@@ -23,10 +25,12 @@ interface Props {
   greeting: string;
   /** Decorations for the season, or null for her everyday booth. */
   scene: Scene | null;
+  /** Show the way back to the home page (not on a private event link). */
+  home: boolean;
   onEnter: () => void;
 }
 
-export function Landing({ event, greeting, scene, onEnter }: Props) {
+export function Landing({ event, greeting, scene, home, onEnter }: Props) {
   const xmas = scene === 'christmas';
   const [opening, setOpening] = useState(false);
 
@@ -44,7 +48,10 @@ export function Landing({ event, greeting, scene, onEnter }: Props) {
   return (
     <main className={'page' + (event || greeting ? ' has-line' : '') + (scene ? ' is-' + scene : '')}>
       {xmas && <ChristmasNight />}
-      <header className="page-head"><Wordmark /></header>
+      <header className={'page-head' + (home ? ' has-back' : '')}>
+        {home && <Link to="/" className="icon-btn" aria-label="Back to the Maison Portrait home page"><IconBack /></Link>}
+        <Wordmark />
+      </header>
       {event
         ? <p className="event-line">for {event.name}</p>
         : greeting && <p className={'event-line ' + (isArabic(greeting) ? 'ar' : '')} dir="auto">{greeting}</p>}

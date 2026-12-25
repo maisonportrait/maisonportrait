@@ -10,13 +10,9 @@ import type { Frame } from '../config/frames';
 import { getFrame, getOccasion } from '../config/occasions';
 import { getSticker, STICKERS } from '../config/stickers';
 import type { Design, EventInfo, Session, Sticker } from '../types';
+import { BRAND } from './brand';
 
-export const BRAND = {
-  handle: '@themaisonportrait',
-  instagram: 'https://www.instagram.com/themaisonportrait/',
-  logo: '/brand/wordmark.png',
-  logoRatio: 380 / 1800,
-};
+export { BRAND };
 
 // ---------- pictures and fonts ----------
 
