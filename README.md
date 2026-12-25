@@ -102,7 +102,7 @@ A private event link (`?event=`) is never dressed for the season. To turn the sc
 
 ### Liwa (her event at Mezair'ah Fort)
 
-A booth of its own for Maison Portrait in Liwa, opened from `maisonportraite.com/liwa`. Put that link in the QR code at the stand. The main site does not show Liwa at all: no looks, papers or sticker group.
+A booth of its own for Maison Portrait in Liwa, opened from `maisonportraite.com/liwa`. Put that link in the QR code at the stand. The everyday booth has none of its looks, papers or stickers. While the event runs, the main site advertises it with her poster (see [Her event on the site](#her-event-on-the-site)).
 
 - **Landing page:** her poster (`public/papers/liwa-poster.jpg`) fills the phone, with the stars twinkling, the big gold star breathing and the lamp inside the booth glowing. ENTER (or a tap on the booth's doorway) walks the guest into the booth.
 - **Camera permission and "creating your portraits":** the green night sky with gold stars over pink and lavender dunes. The permission page ends on her diamond border; on "creating your portraits" the booth wears the arched wood sign from the poster.
@@ -124,6 +124,18 @@ https://maisonportraite.com/shop/keychain             straight to the keychain (
 ```
 
 Occasion ids: `christmas`, `birthday`, `new-year`, `liwa`. Any id works as `/id` or as `/booth?occasion=id`. An old `?occasion=` link with an id that no longer exists simply opens the normal booth.
+
+### Her event on the site
+
+While her Liwa event runs (21 December to 2 January), every visitor sees her poster:
+
+- **Home page:** once per visit, after the intro, her poster rises over the page like a story, coming out top first like a print from the booth. Under it are the days and hours, **Get directions** (Google Maps to Mezair'ah Fort, from where the guest is) and **Liwa booth** (`/liwa`). The close button, the phone's back button and Escape all close it, and the guest stays on the site. A dark green card under the two doors opens it again.
+- **Shop pages:** a line at the top, "Now in Liwa, until 2 January", opens the poster.
+- **Booth front:** the same line is painted on the booth's sign board; a tap opens the poster.
+- **Last day:** the words change to "Last day today" and "Last day in Liwa today".
+- **After 2 January:** all of it disappears by itself. Private event links and `/liwa` never show it.
+
+Everything about it is in `src/config/promo.ts`: name, place, dates, hours, poster and map link. For her next event, change those lines and add the poster to `public/papers` (about 900 px wide, plus a 320 px copy). To take it down early, set `PROMO` to `null`. To see it as on another day: `/?date=2027-01-02` (last day) or `/?date=2027-01-03` (after the event).
 
 ## Add things without touching the engine
 
@@ -152,7 +164,7 @@ These pages show everything at once, to check a change before it goes live. They
 ## Where things are
 
 - `src/App.tsx` picks the page from the address; `src/router.tsx` changes pages in place, with a soft cross-fade where the phone supports it.
-- `src/site` holds the home page, the top bar with the bag, the footer and the "not here" page. `src/site.css` styles them and the shop, phone first.
+- `src/site` holds the home page, the top bar with the bag, the footer, the "not here" page and her event poster (`EventPoster.tsx`). `src/site.css` styles them and the shop, phone first.
 - `src/shop` holds the shop: the pages, the bag, the drawings of the products (`Art.tsx`), the preview catalog (`catalog.ts`) and the Shopify connection (`shopify.ts`). The connection settings are in `src/config/shop.ts`.
 - `src/BoothApp.tsx` runs the photo booth, screen by screen.
 - `src/engine/filter.ts` draws every look with one WebGL shader. The live camera preview and the saved photo use the same code.

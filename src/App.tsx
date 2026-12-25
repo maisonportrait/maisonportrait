@@ -7,6 +7,8 @@ import { ShopPage } from './shop/ShopPage';
 import { ProductPage } from './shop/ProductPage';
 import { BagSheet } from './shop/BagSheet';
 import { closeBag } from './shop/bag';
+import { PosterSheet } from './site/EventPoster';
+import { closePoster } from './site/poster';
 
 const BoothApp = lazy(() => import('./BoothApp'));
 
@@ -25,7 +27,7 @@ export default function App() {
   const q = new URLSearchParams(window.location.search);
   const boothLink = q.has('event') || q.has('occasion') || q.has('sheet');
 
-  useEffect(() => { closeBag(); }, [path]);
+  useEffect(() => { closeBag(); closePoster(); }, [path]);
 
   let page;
   if (path === '/' && !boothLink) page = <Home />;
@@ -33,5 +35,5 @@ export default function App() {
   else if (path.startsWith('/shop/')) page = <ProductPage handle={decode(path.slice('/shop/'.length))} />;
   else page = <Suspense fallback={<div className="site-wait" role="status" aria-label="Opening the booth" />}><BoothApp /></Suspense>;
 
-  return <>{page}<BagSheet /></>;
+  return <>{page}<BagSheet /><PosterSheet /></>;
 }

@@ -14,10 +14,15 @@ export function usePath(): string {
 
 const still = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/** The address on screen. A back step that keeps it (closing the event poster) changes no page. */
+const here = () => window.location.pathname + window.location.search;
+let shown = here();
+
 /** Swap the page, as a soft cross-fade where the browser can (view transitions). */
 function swap(update: () => void, toTop: boolean) {
   const run = () => {
     update();
+    shown = here();
     flushSync(emit);
     if (toTop) window.scrollTo(0, 0);
   };
@@ -26,13 +31,12 @@ function swap(update: () => void, toTop: boolean) {
 }
 
 export function navigate(to: string, { replace = false } = {}) {
-  const here = window.location.pathname + window.location.search;
-  if (to === here) { window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); return; }
+  if (to === here()) { window.scrollTo({ top: 0, behavior: still() ? 'auto' : 'smooth' }); return; }
   swap(() => window.history[replace ? 'replaceState' : 'pushState'](null, '', to), true);
 }
 
 // The phone's back and forward buttons. The browser puts the scroll back by itself.
-window.addEventListener('popstate', () => swap(() => {}, false));
+window.addEventListener('popstate', () => { if (here() !== shown) swap(() => {}, false); });
 
 type LinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, 'href'> & { to: string };
 

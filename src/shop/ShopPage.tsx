@@ -4,6 +4,7 @@ import { Link } from '../router';
 import { shopConnected } from '../config/shop';
 import { IconArrow, IconBack } from '../ui/icons';
 import { SiteBar } from '../site/SiteBar';
+import { EventLine } from '../site/EventPoster';
 import { SiteFooter } from '../site/SiteFooter';
 import { ProductArt } from './Art';
 import { formatMoney, imageAt } from './bag';
@@ -61,6 +62,7 @@ export function ShopPage() {
 
   return (
     <div className="site shop-page">
+      <EventLine />
       <SiteBar start={<Link to="/" className="icon-btn" aria-label="Back to the home page"><IconBack /></Link>} />
       <PreviewNote />
       <main className="shop">

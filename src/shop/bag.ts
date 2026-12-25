@@ -82,6 +82,7 @@ const openListeners = new Set<() => void>();
 const setOpen = (v: boolean) => { open = v; openListeners.forEach((fn) => fn()); };
 export const openBag = () => setOpen(true);
 export const closeBag = () => setOpen(false);
+export const isBagOpen = () => open;
 export const useBagOpen = () => useSyncExternalStore((fn) => { openListeners.add(fn); return () => { openListeners.delete(fn); }; }, () => open);
 
 /** A Shopify photo at a given width (Shopify's image server resizes it), so phones load small files. */

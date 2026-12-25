@@ -7,6 +7,10 @@ import { IconArrow, IconInstagram } from '../ui/icons';
 import { KeychainArt } from '../shop/Art';
 import { ProductTile } from '../shop/ShopPage';
 import { useProducts } from '../shop/useShop';
+import { isBagOpen } from '../shop/bag';
+import { activePromo } from '../config/promo';
+import { EventCard } from './EventPoster';
+import { openPoster, posterSeen } from './poster';
 import { MARK, SiteBar } from './SiteBar';
 import { SiteFooter } from './SiteFooter';
 
@@ -31,6 +35,22 @@ export function Home() {
     const t = window.setTimeout(() => { void loadBooth(); }, 2500);
     return () => window.clearTimeout(t);
   }, []);
+
+  // While her event runs, the home page opens on its poster once per visit: after the intro has
+  // finished, and only once the poster has loaded, so it never opens on an empty frame.
+  useEffect(() => {
+    const promo = activePromo();
+    if (!promo || posterSeen()) return;
+    let alive = true;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const pause = new Promise((done) => window.setTimeout(done, intro && !still ? 2400 : 600));
+    const picture = new Image();
+    picture.src = promo.poster;
+    Promise.all([pause, picture.decode()])
+      .then(() => { if (alive && !posterSeen() && !isBagOpen()) openPoster(); })
+      .catch(() => { /* the poster did not load: the card under the doors still shows the event */ });
+    return () => { alive = false; };
+  }, [intro]);
 
   return (
     <div className={'site home-page' + (intro ? ' is-intro' : '')}>
@@ -66,6 +86,8 @@ export function Home() {
             <span className="door-keychain" aria-hidden="true"><KeychainArt tint="#D9B465" swing /></span>
           </Link>
         </nav>
+
+        <EventCard />
 
         {products && products.length > 0 && (
           <section className="home-shop" aria-labelledby="home-shop-title">

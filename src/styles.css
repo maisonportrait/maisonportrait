@@ -105,6 +105,15 @@ img { max-width: 100%; }
   background: #F3ECE0; border: 1px solid var(--line);
   box-shadow: inset 0 0 0 6px #F7F1E6, inset 0 0 0 7px #DCD1BE, 0 8px 12px -8px rgba(70, 45, 20, .3);
 }
+/* Her event, painted on the sign board while it runs (config/promo.ts). A tap opens the poster. */
+.facade-news {
+  position: absolute; inset: 7px; z-index: 1; display: flex; align-items: center; justify-content: center; gap: 10px;
+  padding: 0 10px; border: 0; background: none; cursor: pointer; white-space: nowrap;
+  color: var(--rouge); font-family: var(--sans); font-size: 11px; font-weight: 500; letter-spacing: .22em; text-transform: uppercase;
+}
+.facade-news svg { width: 18px; height: 9px; flex: none; transition: transform .3s cubic-bezier(.22, 1, .36, 1); }
+.facade-news:active { opacity: .7; }
+@media (hover: hover) { .facade-news:hover svg { transform: translateX(4px); } }
 .facade-body {
   margin: 0 20px; position: relative; display: grid; grid-template-columns: 24% minmax(0, 1fr) 24%;
   /* Short enough that the Enter button is on screen without scrolling, even inside Instagram. */

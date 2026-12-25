@@ -4,6 +4,8 @@ import { IconArrow, IconBack, IconInstagram } from '../ui/icons';
 import { Link } from '../router';
 import { ChristmasNight, Garland, Gifts, Land, SantaHat, SnowCap, SnowDrift, Strands, Tree, Wreath, type Scene } from '../ui/Festive';
 import { LiwaLanding } from '../ui/Liwa';
+import { activePromo, promoShort } from '../config/promo';
+import { openPoster } from '../site/poster';
 import type { EventInfo } from '../types';
 
 export function Wordmark({ small = false }: { small?: boolean }) {
@@ -33,6 +35,8 @@ interface Props {
 export function Landing({ event, greeting, scene, home, onEnter }: Props) {
   const xmas = scene === 'christmas';
   const [opening, setOpening] = useState(false);
+  // Her event, on the booth's sign board. Not on a private event link.
+  const promo = home ? activePromo() : null;
 
   // Her Liwa event has its own landing page: her poster.
   if (scene === 'liwa') return <LiwaLanding onEnter={onEnter} />;
@@ -58,7 +62,14 @@ export function Landing({ event, greeting, scene, home, onEnter }: Props) {
       <section className="landing">
         <div className={'facade' + (opening ? ' is-open' : '')}>
           {xmas && <Land />}
-          <div className="facade-cornice">{xmas && <SnowCap />}</div>
+          <div className="facade-cornice">
+            {xmas && <SnowCap />}
+            {promo && !opening && (
+              <button type="button" className="facade-news" onClick={openPoster} aria-haspopup="dialog">
+                {promoShort(promo)} <IconArrow />
+              </button>
+            )}
+          </div>
           {xmas && <Garland />}
           <div className="facade-body">
             {xmas && <Strands />}

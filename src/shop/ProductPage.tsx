@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from '../router';
 import { IconBack, IconMinus, IconPlus } from '../ui/icons';
 import { SiteBar } from '../site/SiteBar';
+import { EventLine } from '../site/EventPoster';
 import { SiteFooter } from '../site/SiteFooter';
 import { ProductArt } from './Art';
 import { MAX_QTY, bag, formatMoney, imageAt, openBag } from './bag';
@@ -24,6 +25,7 @@ export function ProductPage({ handle }: { handle: string }) {
   if (error || !products || !product) {
     return (
       <div className="site product-page">
+        <EventLine />
         <SiteBar start={back} />
         <main className="shop">
           {error ? (
@@ -80,6 +82,7 @@ function ProductView({ product, others, back }: { product: ShopProduct; others: 
 
   return (
     <div className="site product-page">
+      <EventLine />
       <SiteBar start={back} />
       <PreviewNote />
       <main className="product">
