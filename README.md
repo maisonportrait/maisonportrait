@@ -16,7 +16,7 @@ The camera only works on `localhost` or on an `https://` address. To test on a r
 
 ## Hosting (Cloudflare)
 
-The site is hosted on Cloudflare as static files (Workers Static Assets, free plan). The settings are in `wrangler.jsonc`. The domain, maisonportrait.com, is registered at Namecheap, and its nameservers point to Cloudflare. Until the domain is switched on in `wrangler.jsonc` (the `routes` lines), the booth is published only on its free workers.dev address. There's no database: photos stay on the guest's phone.
+The site is hosted on Cloudflare as static files (Workers Static Assets, free plan). The settings are in `wrangler.jsonc`. The booth's domain, maisonportraite.com, is registered at Namecheap, and its nameservers point to Cloudflare. Her older domain, maisonportrait.com (no "e"), is registered at Name.com and still shows the old booth on Netlify. Moving it needs her Name.com login. Until the domain is switched on in `wrangler.jsonc` (the `routes` lines), the booth is published only on its free workers.dev address. There's no database: photos stay on the guest's phone.
 
 Everything runs in its own Cloudflare account, made for Maison Portrait. `npm run deploy` reads the account ID and token from `.env` (copy `.env.example`), and it stops if they are missing. That way it never publishes with a Cloudflare login that another project left on the computer. Keep `.env` private.
 

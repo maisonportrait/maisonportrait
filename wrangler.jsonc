@@ -8,12 +8,13 @@
   "assets": {
     "directory": "./dist",
     "not_found_handling": "single-page-application"
-  }
-  // Until the routes below are switched on, the booth is published only on its free
-  // workers.dev address. Switch them on (remove the // and add a comma after "assets")
-  // once maisonportrait.com shows "Active" in the Maison Portrait Cloudflare account:
-  // "routes": [
-  //   { "pattern": "maisonportrait.com", "custom_domain": true },
-  //   { "pattern": "www.maisonportrait.com", "custom_domain": true }
-  // ]
+  },
+  // The booth's domain, active in the Maison Portrait Cloudflare account. Cloudflare makes the
+  // DNS records and the HTTPS certificate for each name by itself. The free workers.dev
+  // address stays on for testing.
+  "routes": [
+    { "pattern": "maisonportraite.com", "custom_domain": true },
+    { "pattern": "www.maisonportraite.com", "custom_domain": true }
+  ],
+  "workers_dev": true
 }
