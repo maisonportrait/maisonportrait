@@ -1,0 +1,19 @@
+// Cloudflare hosting for the booth. It is a static site: Cloudflare serves the files in dist
+// and there is no server code. Deploy with `npm run deploy`, which refuses to run without
+// this project's own Cloudflare token in .env (see .env.example).
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "maison-portrait",
+  "compatibility_date": "2026-12-17",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+  // Until the routes below are switched on, the booth is published only on its free
+  // workers.dev address. Switch them on (remove the // and add a comma after "assets")
+  // once maisonportrait.com shows "Active" in the Maison Portrait Cloudflare account:
+  // "routes": [
+  //   { "pattern": "maisonportrait.com", "custom_domain": true },
+  //   { "pattern": "www.maisonportrait.com", "custom_domain": true }
+  // ]
+}
