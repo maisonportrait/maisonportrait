@@ -65,8 +65,8 @@ const LIWA_RED = '#7E1F1F';
 // The order here is the order on the Occasion tab and in the sticker trays: Christmas, Birthday, New Year.
 export const OCCASIONS: Occasion[] = [
   {
-    id: 'christmas', name: 'Christmas', nameAr: 'ميلاد مجيد', when: '6 to 26 Dec',
-    inSeason: (d) => between(d, 12, 6, 12, 26),
+    id: 'christmas', name: 'Christmas', nameAr: 'ميلاد مجيد', when: '6 to 25 Dec',
+    inSeason: (d) => between(d, 12, 6, 12, 25),
     greeting: () => ({ main: 'Merry Christmas', sub: '' }),
     papers: [
       { id: 'xmas-pine', name: 'Pine', bg: '#1F3B2D', ink: CREAM, logo: CREAM, accent: '#E6CF98', pattern: 'snow', patternColor: CREAM, ornaments: ['garland'], palette: ['#C8102E', '#E6CF98', '#F6F1E8'] },

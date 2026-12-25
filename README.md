@@ -30,7 +30,7 @@ Occasions switch themselves on. Nobody has to remember to do it.
 
 | Occasion | Runs |
 |---|---|
-| Christmas | 6 to 26 Dec |
+| Christmas | 6 to 25 Dec |
 | New Year | 27 Dec to 2 Jan |
 | Birthday | always there |
 | Liwa | only from its link, `/liwa` (her event, 21 Dec to 2 Jan) |
