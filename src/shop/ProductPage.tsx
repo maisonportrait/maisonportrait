@@ -1,6 +1,7 @@
 // One product: photos to swipe, the choices, and Add to bag in reach of the thumb.
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Link } from '../router';
+import { SHOP_OPEN } from '../config/shop';
 import { IconBack, IconMinus, IconPlus } from '../ui/icons';
 import { SiteBar } from '../site/SiteBar';
 import { EventLine } from '../site/EventPoster';
@@ -91,7 +92,8 @@ function ProductView({ product, others, back }: { product: ShopProduct; others: 
         <div className="product-body">
           <h1 className="product-name">{product.name}</h1>
           {product.line && <p className="product-line">{product.line}</p>}
-          {variant && (
+          {!SHOP_OPEN && <p className="soon-tag">Coming soon</p>}
+          {SHOP_OPEN && variant && (
             <p className="product-price">
               {formatMoney(variant.price)}
               {variant.compareAt && <s aria-label={`was ${formatMoney(variant.compareAt)}`}>{formatMoney(variant.compareAt)}</s>}
@@ -125,6 +127,7 @@ function ProductView({ product, others, back }: { product: ShopProduct; others: 
             </fieldset>
           ))}
 
+          {SHOP_OPEN && <>
           <div className="qty">
             <span className="choose-label" id="qty-label">Quantity</span>
             <div className="stepper" role="group" aria-labelledby="qty-label">
@@ -144,6 +147,7 @@ function ProductView({ product, others, back }: { product: ShopProduct; others: 
               <button type="button" className="btn btn-primary buy-bar-btn" onClick={add} disabled={!variant?.available}>{label}</button>
             </div>
           </div>
+          </>}
 
           <div className="product-about">
             {product.about.map((p, i) => <p key={i}>{p}</p>)}

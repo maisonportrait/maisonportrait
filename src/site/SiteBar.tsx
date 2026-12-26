@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from '../router';
 import { IconBag } from '../ui/icons';
 import { bagCount, openBag, useBag } from '../shop/bag';
+import { SHOP_OPEN } from '../config/shop';
 
 export const MARK = '/brand/wordmark.webp';
 
@@ -40,7 +41,7 @@ export function SiteBar({ start, mark = true }: Props) {
     <header className="site-bar">
       <div className="site-bar-side">{start}</div>
       {mark && <Link to="/" className="site-bar-mark" aria-label="Maison Portrait home"><img src={MARK} alt="" width="900" height="190" /></Link>}
-      <div className="site-bar-side is-end"><BagButton /></div>
+      <div className="site-bar-side is-end">{SHOP_OPEN && <BagButton />}</div>
     </header>
   );
 }

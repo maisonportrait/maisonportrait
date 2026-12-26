@@ -32,9 +32,9 @@ export const CARDS: Record<CardId, CardDef> = {
   // The size of an Instagram story, so the story is the card itself.
   starlight: { w: 1080, h: 1920, window: { x: 89, y: 509, w: 930, h: 1192 }, assets: [ART, WINDOW] },
   ace: { w: 1200, h: 1680, window: { x: 170, y: 478, w: 860, h: 752 }, assets: [] },
-  // The photo sits between "at PROJECT*2" and the horse, so the logo, the fort and the horse stay in view.
-  // Below her dates, venue and hours, above the tagline; clear of the horse's head on the right.
-  liwa: { w: 1080, h: 1920, window: { x: 285, y: 955, w: 420, h: 560 }, assets: [POSTER] },
+  // The photo as big as her poster allows: the print fills the space between her hours (ends at row 833)
+  // and her tagline "A little desert memory." (starts at row 1692), centred, in front of the booth.
+  liwa: { w: 1080, h: 1920, window: { x: 254, y: 876, w: 572, h: 714 }, assets: [POSTER] },
 };
 
 const BURGUNDY = '#7A1626';
@@ -315,8 +315,8 @@ function liwa(ctx: Ctx, W: number, H: number, s: number, photoAt: PhotoAt, when:
   if (art) ctx.drawImage(art, 0, 0, W, H);
 
   const r = CARDS.liwa.window;
-  const pad = 18;
-  const foot = 78;
+  const pad = 16;
+  const foot = 76;
   const fw = r.w + pad * 2;
   const fh = r.h + pad + foot;
   ctx.save();
@@ -324,9 +324,9 @@ function liwa(ctx: Ctx, W: number, H: number, s: number, photoAt: PhotoAt, when:
   ctx.rotate((2 * Math.PI) / 180);
   ctx.scale(s, s);
   ctx.save();
-  ctx.shadowColor = 'rgba(6, 14, 9, .6)';
-  ctx.shadowBlur = 38;
-  ctx.shadowOffsetY = 18;
+  ctx.shadowColor = 'rgba(6, 14, 9, .55)';
+  ctx.shadowBlur = 26;
+  ctx.shadowOffsetY = 10;
   ctx.fillStyle = '#F5EDE0';
   ctx.fillRect(-fw / 2, -fh / 2, fw, fh);
   ctx.restore();

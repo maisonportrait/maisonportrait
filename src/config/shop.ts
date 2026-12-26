@@ -29,3 +29,9 @@ export const SHOPIFY = {
 };
 
 export const shopConnected = () => SHOPIFY.domain.trim() !== '' && SHOPIFY.token.trim() !== '';
+
+/**
+ * Coming soon, at the owner's request: the shop shows its products with no prices, says "Coming soon",
+ * and nothing can go in the bag (the bag button is hidden). Set to true when she is ready to sell.
+ */
+export const SHOP_OPEN = false;

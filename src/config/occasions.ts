@@ -57,10 +57,8 @@ export const EVERYDAY = 'everyday';
 
 const BIRTHDAY_CONFETTI = ['#E86A8E', '#F2B632', '#6FB7C9', '#8E7AD6', '#F47B3C'];
 
-// Taken from the owner's Liwa poster: the night sky, the gold stars, the red of "A little desert memory".
+// The night sky of the owner's Liwa poster.
 const LIWA_NIGHT = '#12231A';
-const LIWA_GOLD = '#D9AE6A';
-const LIWA_RED = '#7E1F1F';
 
 // The order here is the order on the Occasion tab and in the sticker trays: Christmas, Birthday, New Year.
 export const OCCASIONS: Occasion[] = [
@@ -119,13 +117,10 @@ export const OCCASIONS: Occasion[] = [
     linkOnly: true,
     inSeason: () => false,
     greeting: () => ({ main: 'A little desert memory', sub: 'MEZAIR’AH FORT · LIWA' }),
+    // Only her poster, with the guest's photo held up in front of the booth. The owner asked for
+    // no other papers here.
     papers: [
-      // Her poster, with the guest's photo held up in front of the booth.
       { id: 'liwa-poster', name: 'In Liwa', bg: LIWA_NIGHT, ink: CREAM, logo: CREAM, card: 'liwa' },
-      { id: 'liwa-night', name: 'Desert night', bg: LIWA_NIGHT, ink: '#F1E6D2', logo: '#F1E6D2', accent: LIWA_GOLD, pattern: 'stars', patternColor: LIWA_GOLD, ornaments: ['diamonds'], palette: [LIWA_GOLD, '#F1E6D2', '#E8AB8D'] },
-      { id: 'liwa-sand', name: 'Pink sand', bg: '#E9B49A', ink: '#4A2418', logo: LIWA_RED, accent: LIWA_RED, ornaments: ['diamonds'], palette: [LIWA_RED, LIWA_GOLD, '#F1E6D2'] },
-      // The cream strip that comes out of the booth on her poster.
-      { id: 'liwa-print', name: 'Booth print', bg: '#F2E6D0', ink: '#3B2A1A', logo: null, accent: LIWA_RED, ornaments: ['diamonds'], palette: [LIWA_RED, LIWA_GOLD, '#4D2D15'] },
     ],
     icon: 'palm',
     stickers: ['desert-star', 'palm', 'dates', 'fort', 'dunes', 'moon', 'mp-star', 'sparkles', 'heart', 'bow'],

@@ -1,7 +1,7 @@
 // The shop: every product as one large tile, so each gets the whole width of the phone.
 import { useEffect } from 'react';
 import { Link } from '../router';
-import { shopConnected } from '../config/shop';
+import { SHOP_OPEN, shopConnected } from '../config/shop';
 import { IconArrow, IconBack } from '../ui/icons';
 import { SiteBar } from '../site/SiteBar';
 import { EventLine } from '../site/EventPoster';
@@ -14,7 +14,7 @@ import type { ShopProduct } from './types';
 
 /** Shown on every shop page while the shop is a preview, so nobody takes a sample for the real thing. */
 export function PreviewNote() {
-  if (shopConnected()) return null;
+  if (!SHOP_OPEN || shopConnected()) return null;
   return <p className="preview-note">Preview: sample drawings, prices and colours.</p>;
 }
 
@@ -44,11 +44,11 @@ export function ProductTile({ product, compact = false }: { product: ShopProduct
     <Link to={`/shop/${product.handle}`} className={'product-tile' + (compact ? ' is-compact' : '')}>
       <span className={'product-tile-art is-' + (product.art ?? 'photo')}>
         <ProductPicture product={product} swing={!compact && product.art === 'keychain'} width={compact ? 360 : 700} />
-        {soldOut && <span className="product-flag">Sold out</span>}
+        {!SHOP_OPEN ? <span className="product-flag">Coming soon</span> : soldOut && <span className="product-flag">Sold out</span>}
       </span>
       <span className="product-tile-row">
         <span className="product-tile-name">{product.name}</span>
-        {price && !compact && <span className="product-tile-price">{several ? 'from ' : ''}{formatMoney(price)}</span>}
+        {SHOP_OPEN && price && !compact && <span className="product-tile-price">{several ? 'from ' : ''}{formatMoney(price)}</span>}
       </span>
       {product.line && <span className="product-tile-line">{product.line}</span>}
       {!compact && <span className="product-tile-go">See it <IconArrow /></span>}
@@ -69,6 +69,7 @@ export function ShopPage() {
         <header className="shop-head">
           <h1 className="shop-title">Keep them.</h1>
           <p className="shop-intro">Little things for keeping your booth photos close.</p>
+          {!SHOP_OPEN && <p className="soon-tag">Coming soon</p>}
         </header>
 
         {error ? (

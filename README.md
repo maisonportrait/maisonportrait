@@ -49,7 +49,9 @@ The code is in the private GitHub repo `maisonportrait/maisonportrait`. Connect 
 
 Shopify keeps the products, prices, stock, orders and customers. The site shows the products in her design, keeps the bag on the buyer's phone, and when she taps **Checkout** it hands the bag to Shopify's own checkout page, where she pays through Shopify Payments. Shopify works out delivery and sends the order emails. A headless shop must check out on Shopify's page; that is Shopify's rule, and it is also the safest place to take card payments.
 
-**Preview (now).** Until Shopify is connected, the shop shows the two products with ink drawings in her style, sample prices (AED 35 and AED 95) and sample colours. A line at the top of every shop page says they are samples, and the bag's button reads "Checkout opens soon".
+**Coming soon (now).** At the owner's request the shop shows the products with no prices and says "Coming soon"; there is no bag button and nothing can be bought. To open it, set `SHOP_OPEN` to `true` in `src/config/shop.ts` and push.
+
+**Preview.** Once open, until Shopify is connected, the shop shows the two products with ink drawings in her style, sample prices (AED 35 and AED 95) and sample colours. A line at the top of every shop page says they are samples, and the bag's button reads "Checkout opens soon".
 
 **To connect it** (once the Shopify account is open):
 
@@ -107,8 +109,7 @@ A booth of its own for Maison Portrait in Liwa, opened from `maisonportraite.com
 - **Landing page:** her poster (`public/papers/liwa-poster.jpg`) fills the phone, with the stars twinkling, the big gold star breathing and the lamp inside the booth glowing. ENTER (or a tap on the booth's doorway) walks the guest into the booth.
 - **Camera permission and "creating your portraits":** the green night sky with gold stars over pink and lavender dunes. The permission page ends on her diamond border; on "creating your portraits" the booth wears the arched wood sign from the poster.
 - **Camera screen:** a Liwa row of looks comes first: Desert Gold (the booth starts on it), Rose Dune and Desert Night. No Christmas looks on this link.
-- **Card "In Liwa":** her whole poster with the guest's photo on a cream instant print, standing in front of the booth, and "Liwa, 25 December" written on it in the script font (the day the photo was taken). Every line of the poster, PROJECT*2 included, stays readable. Size 1080×1920.
-- **Strip papers:** Desert night, Pink sand and Booth print, each with "A little desert memory", "MEZAIR'AH FORT · LIWA" and her diamond border along the bottom.
+- **Card "In Liwa", the only paper:** her whole poster with the guest's photo big on a cream instant print, standing in front of the booth, and "Liwa, 25 December" written on it in the script font (the day the photo was taken). The print fills the space between her hours and "A little desert memory."; the title, PROJECT*2, the dates and the tagline stay readable. Size 1080×1920. The owner asked for no other papers, so the Paper tab shows only which of the three photos goes on the poster.
 - **Stickers, Emoji and Words:** a Liwa group comes first: desert star, palm, dates, fort, dunes; palm, horse and moon emoji; Liwa words in English and Arabic.
 
 After the event the link keeps working. To take it down, delete the Liwa block in `src/config/occasions.ts`. The Liwa screens are in `src/ui/Liwa.tsx`.

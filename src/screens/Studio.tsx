@@ -408,14 +408,20 @@ export function Studio({ session, design, patch, event, now, pinned, startTab, s
 
         {tab === 'paper' && (
           <>
-            <div className="scroller">
-              {papers.map((f) => (
-                <button key={f.id} type="button" className={'tile' + (f.card ? ' is-card' : '') + (f.id === design.frameId ? ' is-on' : '')} onClick={() => patch({ frameId: f.id })} aria-pressed={f.id === design.frameId}>
-                  <span className="tile-paper" style={swatch(f, cardTiles[f.id])} />
-                  <b>{f.name}</b>
-                </button>
-              ))}
-            </div>
+            {/* An occasion with one paper (Liwa: her poster) shows no choice while it is on. */}
+            {!(papers.length === 1 && papers[0].id === design.frameId) && (
+              <div className="scroller">
+                {papers.map((f) => (
+                  <button key={f.id} type="button" className={'tile' + (f.card ? ' is-card' : '') + (f.id === design.frameId ? ' is-on' : '')} onClick={() => patch({ frameId: f.id })} aria-pressed={f.id === design.frameId}>
+                    <span className="tile-paper" style={swatch(f, cardTiles[f.id])} />
+                    <b>{f.name}</b>
+                  </button>
+                ))}
+              </div>
+            )}
+            {papers.length === 1 && papers[0].id === design.frameId && !(card && session.shots.length > 1) && (
+              <p className="panel-hint">Your photo is on the {papers[0].name} poster.</p>
+            )}
             {card && session.shots.length > 1 && (
               <div className="shot-pick" role="radiogroup" aria-label="Photo on the card">
                 <span className="finish-label">Photo</span>
