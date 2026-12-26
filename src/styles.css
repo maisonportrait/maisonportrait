@@ -529,10 +529,7 @@ img { max-width: 100%; }
 .page.is-christmas .permission .link-caps { color: #F6F1E8; }
 .page.is-christmas .permission-note { color: #F2D28A; }
 
-/* ---------- New Year: her booth in black and gold, with gold lights, fireworks and balloons (ui/NewYear.tsx) ---------- */
-
-@keyframes mpBob { from { transform: translateY(0) rotate(-1.2deg); } to { transform: translateY(-7px) rotate(1.2deg); } }
-@keyframes mpBurst { 0%, 100% { opacity: .55; transform: scale(.86); } 50% { opacity: 1; transform: scale(1); } }
+/* ---------- New Year: her booth in black and gold, with gold lights and real fireworks (ui/NewYear.tsx) ---------- */
 
 .page.is-newyear {
   position: relative; z-index: 0; overflow: clip; color: #F4EBDA;
@@ -548,9 +545,8 @@ img { max-width: 100%; }
 .ny-lights { position: absolute; left: 0; top: 0; z-index: 1; width: 100%; height: 44px; pointer-events: none; }
 .ny-bulb { animation: mpTwinkle 2.4s ease-in-out infinite; }
 .ny-bulb.is-b { animation-delay: -1.2s; }
-.ny-burst { position: absolute; top: 92px; z-index: 0; width: 76px; height: 76px; pointer-events: none; animation: mpBurst 3.2s ease-in-out infinite; }
-.ny-burst-l { left: max(2%, calc(50% - 250px)); }
-.ny-burst-r { right: max(2%, calc(50% - 250px)); animation-delay: -1.6s; }
+/* Fireworks on the right and the left, behind the booth and her logo (ui/fireworks.ts). */
+.ny-fireworks { position: absolute; left: 0; top: 0; z-index: -1; width: 100%; height: 100%; max-height: 100vh; max-height: 100dvh; pointer-events: none; }
 
 .page.is-newyear .facade::before {
   content: ''; position: absolute; left: -35%; right: -35%; top: -12%; bottom: 10%; z-index: -1; pointer-events: none;
@@ -558,14 +554,6 @@ img { max-width: 100%; }
 }
 .page.is-newyear .lamp i { box-shadow: 0 0 26px 10px rgba(255, 214, 140, .6); }
 .page.is-newyear .facade-step { box-shadow: none; }
-
-/* Bunches of shiny balloons at the feet of the booth, bobbing gently. */
-.ny-balloons {
-  position: absolute; bottom: -12px; z-index: 4; width: 31%; max-width: 150px; height: auto; overflow: visible; pointer-events: none;
-  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .35)); transform-origin: 50% 100%; animation: mpBob 3.6s ease-in-out infinite alternate;
-}
-.ny-balloons-left { left: -12%; }
-.ny-balloons-right { right: -12%; animation-delay: -1.8s; }
 
 /* Gold, like the 2027 on her New Year cards. */
 .page.is-newyear .btn-primary { background: linear-gradient(180deg, #F2C65A, #D9A03C); color: #16130E; }
@@ -579,7 +567,7 @@ img { max-width: 100%; }
 .page.is-newyear .permission-note { color: #E9B955; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ny-balloons, .ny-burst, .ny-bulb { animation: none; }
+  .ny-bulb { animation: none; }
 }
 
 /* ---------- Liwa: her event at Mezair'ah Fort, dressed in her own poster (ui/Liwa.tsx) ---------- */

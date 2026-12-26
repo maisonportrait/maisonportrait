@@ -4,7 +4,7 @@ import { IconArrow, IconBack, IconInstagram } from '../ui/icons';
 import { Link } from '../router';
 import { ChristmasNight, Garland, Gifts, Land, SantaHat, SnowCap, SnowDrift, Strands, Tree, Wreath, type Scene } from '../ui/Festive';
 import { LiwaLanding } from '../ui/Liwa';
-import { PartyBalloons, PartyNight } from '../ui/NewYear';
+import { PartyNight } from '../ui/NewYear';
 import { activePromo, promoShort } from '../config/promo';
 import { openPoster } from '../site/poster';
 import type { EventInfo } from '../types';
@@ -96,7 +96,6 @@ export function Landing({ event, greeting, scene, home, onEnter }: Props) {
               {xmas ? <Wreath /> : <img className="facade-star" src="/brand/star-gold.png" alt="" />}
             </div>
             {xmas && <><Tree side="left" /><Tree side="right" /><Gifts side="left" /><Gifts side="right" /></>}
-            {ny && <><PartyBalloons side="left" /><PartyBalloons side="right" /></>}
           </div>
           <div className="facade-step">{xmas && <SnowDrift />}</div>
         </div>

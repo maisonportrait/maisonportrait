@@ -344,7 +344,7 @@ function footer(ctx: CanvasRenderingContext2D, layout: Layout, frame: Frame, des
     || (design.showDate ? session.takenAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase() : '');
   const accent = frame.accent ?? frame.ink;
   const party = frame.party ? PARTY[frame.party] : null;
-  // On a New Year paper the balloons stand in the footer's corners, so the words keep to the middle.
+  // On a New Year paper fireworks go off in the footer's corners, so the words keep to the middle.
   const maxW = (f.w - (party ? 560 : 190)) * s;
   const mark = logo(frame.logo);
 

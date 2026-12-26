@@ -4,13 +4,13 @@
 //   ace        an ace of hearts playing card, the photo in a lace heart, "Lucky to Have You"
 //   liwa       the owner's Liwa event poster, the photo held up as a print in front of the booth
 //   ny-black, ny-pearl, ny-rose
-//              New Year in three colours: HAPPY NEW YEAR on top, the photo framed by shiny balloons
-//              and gold fireworks, and a big shiny year at the bottom (drawn in engine/party.ts)
+//              New Year in three colours: HAPPY NEW YEAR on top, gold fireworks on the right and the
+//              left of the photo, and a big shiny year at the bottom (drawn in engine/party.ts)
 // The words use the free script closest to the Maison Portrait logo, made a little bolder to match it.
 // Sizes are in pixels of the full-size card, multiplied by `s`.
 import type { CardId } from '../config/frames';
 import { BRAND, image, logo, paper } from './compose';
-import { NY_ARABIC, PARTY, arabicLine, partyBalloon, partyGround, shinyStar, shinyText, sparkBurst, streaks, yearFor, type PartyId } from './party';
+import { NY_ARABIC, PARTY, arabicLine, partyGround, shinyStar, shinyText, sparkBurst, streaks, yearFor, type PartyId } from './party';
 
 export const SCRIPT = '"Waiting for the Sunrise", cursive';
 
@@ -373,21 +373,18 @@ function nyWindowPath(ctx: Ctx) {
 }
 
 /**
- * New Year: HAPPY NEW YEAR and the Arabic greeting on top, the photo framed by shiny balloons and
- * gold fireworks, a big shiny year and her logo at the bottom, with gold light hanging along both edges.
+ * New Year: HAPPY NEW YEAR and the Arabic greeting on top, gold fireworks on the right and the left of
+ * the photo, a big shiny year and her logo at the bottom, with gold light hanging along both edges.
  */
 function newYear(ctx: Ctx, id: PartyId, s: number, photoAt: PhotoAt, when: Date) {
   const st = PARTY[id];
   const n = id === 'black' ? 1 : id === 'pearl' ? 2 : 3;
-  const B = (i: number) => st.balloons[i % st.balloons.length];
   ctx.save();
   ctx.scale(s, s);
   partyGround(ctx, 1080, 1920, st, 1, 81 + n);
   streaks(ctx, 8, 1072, 0, 140, st.streak, 11 + n, { step: 10, w: 2.8 });
   sparkBurst(ctx, 140, 256, 108, st.fire, 1, { w: 2.4, alpha: 0.9 });
   sparkBurst(ctx, 944, 256, 108, st.fire, 2, { w: 2.4, alpha: 0.9 });
-  sparkBurst(ctx, 64, 940, 80, st.fire, 3, { w: 2.4, alpha: 0.7 });
-  sparkBurst(ctx, 1020, 1120, 80, st.fire, 4, { w: 2.4, alpha: 0.7 });
   shinyText(ctx, 'HAPPY NEW YEAR', 540, 232, 80, st.text, 800);
   shinyStar(ctx, 56, 200, 18, st.text);
   shinyStar(ctx, 1024, 200, 18, st.text);
@@ -409,13 +406,17 @@ function newYear(ctx: Ctx, id: PartyId, s: number, photoAt: PhotoAt, when: Date)
   ctx.lineWidth = 4.8;
   ctx.stroke();
 
-  // Balloons over the corners of the photo.
-  partyBalloon(ctx, 148, 524, 68, B(0), { turn: -12, len: 1.1, seed: 1 });
-  partyBalloon(ctx, 224, 600, 48, B(1), { turn: 6, len: 1, seed: 2 });
-  partyBalloon(ctx, 972, 864, 64, B(2), { turn: 10, len: 1.2, seed: 3 });
-  partyBalloon(ctx, 132, 1336, 72, B(3), { turn: -8, len: 0.8, seed: 4 });
-  partyBalloon(ctx, 940, 1352, 64, B(4), { turn: 8, len: 0.8, seed: 5 });
-  partyBalloon(ctx, 1016, 1272, 44, B(1), { turn: 16, len: 0.8, seed: 6 });
+  // Fireworks on the right and the left of the photo, three a side.
+  sparkBurst(ctx, 76, 560, 96, st.fire, 7, { w: 2.6, alpha: 0.9 });
+  sparkBurst(ctx, 60, 940, 80, st.fire, 3, { w: 2.4, alpha: 0.8 });
+  sparkBurst(ctx, 72, 1330, 100, st.fire, 8, { w: 2.6, alpha: 0.9 });
+  sparkBurst(ctx, 1006, 760, 96, st.fire, 9, { w: 2.6, alpha: 0.9 });
+  sparkBurst(ctx, 1022, 1130, 80, st.fire, 4, { w: 2.4, alpha: 0.8 });
+  sparkBurst(ctx, 1004, 1420, 92, st.fire, 10, { w: 2.6, alpha: 0.9 });
+  shinyStar(ctx, 36, 740, 14, st.text);
+  shinyStar(ctx, 1046, 960, 14, st.text, 12);
+  shinyStar(ctx, 40, 1130, 12, st.text, -10);
+  shinyStar(ctx, 1044, 1290, 12, st.text);
 
   // The bottom: gold light rising, fireworks, the year, stars and her logo.
   streaks(ctx, 8, 1072, 1920, 128, st.streak, 21 + n, { step: 10, w: 2.8, up: true, skip: (x) => x > 360 && x < 720 });

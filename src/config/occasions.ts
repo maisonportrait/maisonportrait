@@ -24,7 +24,7 @@ export interface Occasion {
   /**
    * Dresses the whole booth while the occasion is running: decorations on the landing page,
    * and the booth starts on this occasion's card and look. Guests can still pick Everyday.
-   * Christmas (snow, garland, wreath), New Year (black and gold, balloons, fireworks)
+   * Christmas (snow, garland, wreath), New Year (black and gold, fireworks)
    * and Liwa (the owner's desert poster).
    */
   scene?: 'christmas' | 'newyear' | 'liwa';
@@ -114,7 +114,7 @@ export const OCCASIONS: Occasion[] = [
       { id: 'ny-rose', name: 'Rose strip', bg: '#F6D9D3', ink: '#4A2A24', logo: '#A3574A', accent: '#B0604F', party: 'rose', palette: ['#D9967F', '#F2B2C1', '#FFFFFF'] },
     ],
     icon: 'ny-firework',
-    stickers: ['ny-balloon-gold', 'ny-balloon-white', 'ny-balloon-confetti', 'ny-balloons', 'ny-year', 'ny-hny', 'ny-firework', 'ny-stars', 'ny-sparkler', 'ny-clock', 'ny-gift', 'ny-balloon-rose', 'ny-balloon-pink', 'ny-heart', 'ny-year-rose', 'ny-disco', 'ny-crown', 'ny-bow'],
+    stickers: ['ny-year', 'ny-hny', 'ny-firework', 'ny-sparkler', 'ny-stars', 'ny-clock', 'ny-year-rose', 'ny-disco', 'ny-crown', 'ny-gift', 'ny-heart', 'ny-bow', 'ny-balloon-gold', 'ny-balloon-white', 'ny-balloon-confetti', 'ny-balloons', 'ny-balloon-rose', 'ny-balloon-pink'],
     words: (d) => [`${comingYear(d)}`, 'سنة جديدة سعيدة', 'Happy New Year', `Hello ${comingYear(d)}`, 'New year, same girls'],
     emoji: ['🎆', '🎇', '🎉', '🎊', '✨', '⭐', '🥳', '🕛', '🌙', '💫'],
     scene: 'newyear',

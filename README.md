@@ -80,11 +80,11 @@ In the Stickers, Emoji and Words trays the occasions always come first, in the s
 
 ### New Year
 
-While New Year runs (27 Dec to 2 Jan) the whole booth is dressed in black and gold: gold lights across the top, a gold firework on each side of the logo, bunches of shiny balloons at the foot of the booth and a gold ENTER button (`src/ui/NewYear.tsx`). Her Liwa sign stays on the booth until 2 January.
+While New Year runs (27 Dec to 2 Jan) the whole booth is dressed in black and gold: gold lights across the top, real fireworks going off on the right and the left of the booth (rockets that climb and burst into gold sparks, drawn live in `src/ui/fireworks.ts`) and a gold ENTER button (`src/ui/NewYear.tsx`). For people whose phone asks for less motion, the fireworks stand still. Her Liwa sign stays on the booth until 2 January.
 
-Three styles, each as a one-photo card (1080×1920, the size of a story) and as a strip paper: **Black & Gold**, **Pearl & Gold** and **Rose Gold**. Each has HAPPY NEW YEAR, the Arabic greeting, shiny balloons, gold fireworks, gold light along the edges and a big shiny year. The year changes by itself. They are drawn in code in `src/engine/party.ts` and `src/engine/cards.ts`, so there are no picture files.
+Three styles, each as a one-photo card (1080×1920, the size of a story) and as a strip paper: **Black & Gold**, **Pearl & Gold** and **Rose Gold**. Each has HAPPY NEW YEAR, the Arabic greeting, gold fireworks on the right and the left of the photos, gold light along the edges and a big shiny year. The year changes by itself. They are drawn in code in `src/engine/party.ts` and `src/engine/cards.ts`, so there are no picture files.
 
-Eighteen full-colour New Year stickers (balloons, the year in gold and rose gold, Happy New Year, fireworks, a sparkler, a midnight clock, a disco ball and more), and eight New Year looks: Gold Sparkle (the booth starts on it), Gold Hour, Gold Confetti, Pearl Glow, Glam B&W, Rose Glow, Disco Lights and Pink Confetti. The sparkles, the confetti and the disco lights move in the live camera and are frozen into the photo.
+Eighteen full-colour New Year stickers (the year in gold and rose gold, Happy New Year, fireworks, a sparkler, a midnight clock, a disco ball and more, with the balloon stickers last in the tray), and eight New Year looks: Gold Sparkle (the booth starts on it), Gold Hour, Gold Confetti, Pearl Glow, Glam B&W, Rose Glow, Disco Lights and Pink Confetti. The sparkles, the confetti and the disco lights move in the live camera and are frozen into the photo.
 
 ### Birthday cards
 

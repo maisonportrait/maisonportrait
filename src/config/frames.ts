@@ -28,7 +28,7 @@ export interface Frame {
   ornaments?: Ornament[];
   /** colours used by the ornaments and by confetti */
   palette?: string[];
-  /** a New Year paper in one of the three party colours (engine/party.ts): shiny balloons, gold light, a big shiny year */
+  /** a New Year paper in one of the three party colours (engine/party.ts): gold fireworks, gold light, a big shiny year */
   party?: PartyId;
 }
 
