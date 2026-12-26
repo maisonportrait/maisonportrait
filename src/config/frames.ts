@@ -1,12 +1,14 @@
 // Paper styles for the print. To add a paper, add a line here.
 // Papers that belong to an occasion (Christmas, Birthday ...) live in occasions.ts.
+import type { PartyId } from '../engine/party';
+
 export type Pattern = 'stars' | 'stripes' | 'gingham' | 'dots' | 'geo' | 'confetti' | 'snow';
 
 /** Decorations drawn on the print by code. Each one is explained in engine/ornaments.ts. */
 export type Ornament = 'lanterns' | 'bunting' | 'floral' | 'garland' | 'fireworks' | 'balloons' | 'band' | 'clips' | 'diamonds';
 
 /** A designed card that holds one photo. Each one is drawn in engine/cards.ts. */
-export type CardId = 'starlight' | 'ace' | 'liwa';
+export type CardId = 'starlight' | 'ace' | 'liwa' | 'ny-black' | 'ny-pearl' | 'ny-rose';
 
 export interface Frame {
   id: string;
@@ -26,6 +28,8 @@ export interface Frame {
   ornaments?: Ornament[];
   /** colours used by the ornaments and by confetti */
   palette?: string[];
+  /** a New Year paper in one of the three party colours (engine/party.ts): shiny balloons, gold light, a big shiny year */
+  party?: PartyId;
 }
 
 const INK = '#1B1917';

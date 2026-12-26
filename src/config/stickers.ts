@@ -1,7 +1,7 @@
 // Stickers. Drawn as simple line art so they sit well next to the Maison Portrait drawings.
 // "currentColor" is replaced by the colour the guest picks. A sticker marked `fixed` keeps its own colours.
 
-export type Pack = 'christmas' | 'birthday' | 'liwa' | 'chic' | 'maison';
+export type Pack = 'christmas' | 'birthday' | 'newyear' | 'liwa' | 'chic' | 'maison';
 
 export interface StickerDef {
   id: string;
@@ -14,11 +14,17 @@ export interface StickerDef {
   img?: string;
   /** true when the sticker has its own colours and ignores the colour picker */
   fixed?: boolean;
+  /**
+   * Big shiny letters, drawn when first needed (engine/compose.ts) because a sticker picture cannot use
+   * the site's fonts: `year` for the coming year, or the lines given, in gold or rose gold.
+   */
+  words?: { year?: boolean; lines?: string[]; shine: 'gold' | 'rose' };
 }
 
 export const PACKS: { id: Pack; name: string }[] = [
   { id: 'christmas', name: 'Christmas' },
   { id: 'birthday', name: 'Birthday' },
+  { id: 'newyear', name: 'New Year' },
   { id: 'liwa', name: 'Liwa' },
   { id: 'chic', name: 'Chic' },
   { id: 'maison', name: 'Maison' },
@@ -67,6 +73,143 @@ const rays = (cx: number, cy: number, r0: number, r1: number, n: number) =>
     const far = i % 2 ? r1 * 0.78 : r1;
     return `M${(cx + Math.cos(a) * r0).toFixed(1)} ${(cy + Math.sin(a) * r0).toFixed(1)}L${(cx + Math.cos(a) * far).toFixed(1)} ${(cy + Math.sin(a) * far).toFixed(1)}`;
   }).join('');
+
+// ---------- New Year: full colour, shiny like the balloons on the New Year cards ----------
+
+type Shine = { light: string; mid: string; dark: string; edge: string };
+const N_GOLD: Shine = { light: '#FFF3C4', mid: '#F2C65A', dark: '#B07A1E', edge: '#7E520D' };
+const N_WHITE: Shine = { light: '#FFFFFF', mid: '#F1EEE9', dark: '#B9B1A6', edge: '#9A9186' };
+const N_BLACK: Shine = { light: '#7A7A7A', mid: '#262626', dark: '#050505', edge: '#000000' };
+const N_ROSE: Shine = { light: '#FFE9DF', mid: '#EBB09A', dark: '#B26D58', edge: '#87473A' };
+const N_BLUSH: Shine = { light: '#FFF0F3', mid: '#F5BFCB', dark: '#D07D92', edge: '#A5576C' };
+const n = (v: number) => (Math.round(v * 10) / 10).toString();
+
+/** A metal gradient from top to bottom (light, body, shadow, body, shadow). */
+const metal = (id: string, p: Shine) =>
+  `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${p.light}"/><stop offset=".38" stop-color="${p.mid}"/><stop offset=".62" stop-color="${p.dark}"/><stop offset=".8" stop-color="${p.mid}"/><stop offset="1" stop-color="${p.dark}"/></linearGradient>`;
+const glow = (id: string, p: Shine) =>
+  `<radialGradient id="${id}" cx="36%" cy="30%" r="78%"><stop offset="0" stop-color="${p.light}"/><stop offset=".5" stop-color="${p.mid}"/><stop offset="1" stop-color="${p.dark}"/></radialGradient>`;
+
+const bodyPath = (cx: number, cy: number, r: number) =>
+  `M${cx} ${n(cy - r * 1.12)}C${n(cx + r * 1.08)} ${n(cy - r * 1.12)} ${n(cx + r * 1.02)} ${n(cy + r * 0.5)} ${cx} ${n(cy + r * 1.1)}C${n(cx - r * 1.02)} ${n(cy + r * 0.5)} ${n(cx - r * 1.08)} ${n(cy - r * 1.12)} ${cx} ${n(cy - r * 1.12)}Z`;
+const knotPath = (cx: number, cy: number, r: number) => `M${n(cx - r * 0.1)} ${n(cy + r * 1.22)}L${n(cx + r * 0.1)} ${n(cy + r * 1.22)}L${cx} ${n(cy + r * 1.06)}Z`;
+const curl = (x: number, y: number, r: number, len: number) =>
+  `M${x} ${n(y)}c${n(-r * 0.25)} ${n(r * 0.5 * len)} ${n(r * 0.25)} ${n(r * 0.8 * len)} 0 ${n(r * 1.3 * len)}s${n(-r * 0.2)} ${n(r * 0.6 * len)} ${n(r * 0.05)} ${n(r * 1.2 * len)}`;
+const shineMarks = (cx: number, cy: number, r: number, strong = 0.75) =>
+  `<ellipse cx="${n(cx - r * 0.36)}" cy="${n(cy - r * 0.48)}" rx="${n(r * 0.16)}" ry="${n(r * 0.32)}" fill="#fff" opacity="${strong}" transform="rotate(28 ${n(cx - r * 0.36)} ${n(cy - r * 0.48)})"/>` +
+  `<ellipse cx="${n(cx + r * 0.42)}" cy="${n(cy + r * 0.45)}" rx="${n(r * 0.08)}" ry="${n(r * 0.16)}" fill="#fff" opacity=".35" transform="rotate(28 ${n(cx + r * 0.42)} ${n(cy + r * 0.45)})"/>`;
+
+/** A shiny balloon with its string. `string` is false when a bunch draws its own strings. */
+function shinyBalloon(id: string, cx: number, cy: number, r: number, p: Shine, len: number, string = true) {
+  return `<defs>${glow(id, p)}</defs>` +
+    (string ? `<path d="${curl(cx, cy + r * 1.22, r, len)}" fill="none" stroke="${p.dark}" stroke-width="${n(r * 0.05)}" stroke-linecap="round"/>` : '') +
+    `<path d="${bodyPath(cx, cy, r)}" fill="url(#${id})"/><path d="${knotPath(cx, cy, r)}" fill="${p.dark}"/>${shineMarks(cx, cy, r)}`;
+}
+
+/** A clear balloon full of gold confetti. */
+function clearBalloon(cx: number, cy: number, r: number, len: number) {
+  let dots = '';
+  const gold = ['#E3B04B', '#F2C65A', '#C98A28'];
+  for (let i = 0; i < 30; i++) {
+    const a = i * 2.39996;
+    const d = Math.sqrt((i + 0.5) / 30) * r * 0.92;
+    dots += `<circle cx="${n(cx + d * Math.cos(a))}" cy="${n(cy + d * Math.sin(a) * 1.05 + r * 0.08)}" r="${n(r * (0.05 + (i % 3) * 0.025))}" fill="${gold[i % 3]}"/>`;
+  }
+  return `<defs><clipPath id="cl"><path d="${bodyPath(cx, cy, r)}"/></clipPath></defs>` +
+    `<path d="${curl(cx, cy + r * 1.22, r, len)}" fill="none" stroke="#B9A98F" stroke-width="${n(r * 0.05)}" stroke-linecap="round"/>` +
+    `<path d="${bodyPath(cx, cy, r)}" fill="#FFFFFF" fill-opacity=".55" stroke="#D9CBB3" stroke-width="${n(r * 0.05)}"/><g clip-path="url(#cl)">${dots}</g>` +
+    `<path d="${knotPath(cx, cy, r)}" fill="#E9E2D6"/>${shineMarks(cx, cy, r, 0.9)}`;
+}
+
+function heartBalloon(cx: number, cy: number, r: number, p: Shine) {
+  const heart = `M${cx} ${n(cy + r)}C${n(cx - r * 1.3)} ${n(cy + r * 0.1)} ${n(cx - r * 1.2)} ${n(cy - r * 1.1)} ${n(cx - r * 0.5)} ${n(cy - r * 0.95)}C${n(cx - r * 0.15)} ${n(cy - r * 0.88)} ${cx} ${n(cy - r * 0.55)} ${cx} ${n(cy - r * 0.55)}C${cx} ${n(cy - r * 0.55)} ${n(cx + r * 0.15)} ${n(cy - r * 0.88)} ${n(cx + r * 0.5)} ${n(cy - r * 0.95)}C${n(cx + r * 1.2)} ${n(cy - r * 1.1)} ${n(cx + r * 1.3)} ${n(cy + r * 0.1)} ${cx} ${n(cy + r)}Z`;
+  return `<defs>${glow('h', p)}</defs><path d="${curl(cx, cy + r * 1.02, r, 0.62)}" fill="none" stroke="${p.dark}" stroke-width="${n(r * 0.05)}" stroke-linecap="round"/>` +
+    `<path d="${heart}" fill="url(#h)"/><ellipse cx="${n(cx - r * 0.55)}" cy="${n(cy - r * 0.45)}" rx="${n(r * 0.14)}" ry="${n(r * 0.28)}" fill="#fff" opacity=".7" transform="rotate(35 ${n(cx - r * 0.55)} ${n(cy - r * 0.45)})"/>`;
+}
+
+/** A shiny five-point star. */
+const metalStar = (id: string, cx: number, cy: number, r: number, p: Shine, turn = 0) => {
+  const pts: string[] = [];
+  for (let i = 0; i < 10; i++) {
+    const a = ((-90 + i * 36 + turn) * Math.PI) / 180;
+    const rr = i % 2 ? r * 0.45 : r;
+    pts.push(`${n(cx + Math.cos(a) * rr)} ${n(cy + Math.sin(a) * rr)}`);
+  }
+  return `<defs>${metal(id, p)}</defs><path d="M${pts.join('L')}Z" fill="url(#${id})" stroke="${p.edge}" stroke-width="${n(r * 0.06)}" stroke-linejoin="round"/>`;
+};
+
+/** A firework of thin gold rays, long and short, with dots at their ends. */
+function goldBurst(cx: number, cy: number, r: number, color: string, w: number, rays = 30) {
+  let s = '';
+  for (let i = 0; i < rays; i++) {
+    const a = (i / rays) * Math.PI * 2;
+    const r1 = r * (0.2 + (i % 3) * 0.05);
+    const r2 = r * (i % 2 ? 0.66 + (i % 5) * 0.04 : 0.92 + (i % 4) * 0.02);
+    s += `<path d="M${n(cx + r1 * Math.cos(a))} ${n(cy + r1 * Math.sin(a))}L${n(cx + r2 * Math.cos(a))} ${n(cy + r2 * Math.sin(a))}"/>`;
+    if (i % 2 === 0) s += `<circle cx="${n(cx + (r2 + w * 2.2) * Math.cos(a))}" cy="${n(cy + (r2 + w * 2.2) * Math.sin(a))}" r="${n(w * 0.9)}" fill="${color}" stroke="none"/>`;
+  }
+  return `<g stroke="${color}" stroke-width="${w}" stroke-linecap="round">${s}</g><circle cx="${cx}" cy="${cy}" r="${n(w * 1.8)}" fill="${color}"/>`;
+}
+
+const NY_STICKERS: StickerDef[] = [
+  { id: 'ny-balloon-gold', name: 'Gold balloon', pack: 'newyear', aspect: 0.62, fixed: true, svg: svg(62, 100, shinyBalloon('b', 31, 32, 24, N_GOLD, 0.6)) },
+  { id: 'ny-balloon-white', name: 'White balloon', pack: 'newyear', aspect: 0.62, fixed: true, svg: svg(62, 100, shinyBalloon('b', 31, 32, 24, N_WHITE, 0.6)) },
+  { id: 'ny-balloon-confetti', name: 'Confetti balloon', pack: 'newyear', aspect: 0.62, fixed: true, svg: svg(62, 100, clearBalloon(31, 32, 24, 0.6)) },
+  {
+    id: 'ny-balloons', name: 'Balloon bunch', pack: 'newyear', aspect: 0.9, fixed: true,
+    svg: svg(90, 100, `<path d="M26 47Q38 70 45 97M64 45Q52 70 45 97M45 38Q46 70 45 97" fill="none" stroke="#9A8A6E" stroke-width="1.2"/>` +
+      shinyBalloon('k', 26, 24, 18, N_BLACK, 1, false) + shinyBalloon('w', 64, 22, 18, N_WHITE, 1, false) + shinyBalloon('g', 45, 17, 18, N_GOLD, 1, false)),
+  },
+  { id: 'ny-year', name: 'Year in gold', pack: 'newyear', aspect: 2, fixed: true, words: { year: true, shine: 'gold' } },
+  { id: 'ny-hny', name: 'Happy New Year', pack: 'newyear', aspect: 1.7, fixed: true, words: { lines: ['HAPPY', 'NEW YEAR'], shine: 'gold' } },
+  { id: 'ny-firework', name: 'Firework', pack: 'newyear', aspect: 1, fixed: true, svg: svg(100, 100, goldBurst(50, 50, 44, '#D9A63E', 1.8)) },
+  {
+    id: 'ny-stars', name: 'Gold stars', pack: 'newyear', aspect: 1, fixed: true,
+    svg: svg(100, 100, metalStar('a', 40, 56, 30, N_GOLD, -8) + metalStar('b', 80, 22, 14, N_GOLD, 10) + metalStar('c', 82, 78, 10, N_GOLD)),
+  },
+  {
+    id: 'ny-sparkler', name: 'Sparkler', pack: 'newyear', aspect: 1, fixed: true,
+    svg: svg(100, 100, `<path d="M12 94 56 44" stroke="#8C8C8C" stroke-width="3" stroke-linecap="round"/><path d="M12 94 30 73" stroke="#5E4A2A" stroke-width="4" stroke-linecap="round"/>` +
+      goldBurst(60, 38, 30, '#E8B84E', 1.4, 26) + `<circle cx="60" cy="38" r="5" fill="#FFF6D6"/>`),
+  },
+  {
+    id: 'ny-clock', name: 'Midnight clock', pack: 'newyear', aspect: 1, fixed: true,
+    svg: svg(100, 100, `<defs>${metal('m', N_GOLD)}</defs>` +
+      `<path d="M22 22 34 14M78 22 66 14" stroke="url(#m)" stroke-width="7" stroke-linecap="round"/><circle cx="20" cy="22" r="8" fill="url(#m)"/><circle cx="80" cy="22" r="8" fill="url(#m)"/>` +
+      `<circle cx="50" cy="56" r="38" fill="url(#m)" stroke="#7E520D" stroke-width="1.4"/><circle cx="50" cy="56" r="30" fill="#FFFBF0" stroke="#B07A1E" stroke-width="1.2"/>` +
+      Array.from({ length: 12 }, (_, i) => { const a = (i * Math.PI) / 6; return `<circle cx="${n(50 + Math.sin(a) * 25)}" cy="${n(56 - Math.cos(a) * 25)}" r="${i % 3 ? 1.2 : 2.2}" fill="#7E520D"/>`; }).join('') +
+      `<path d="M50 56V32M50 56V38" stroke="#1B1917" stroke-width="3.4" stroke-linecap="round"/><path d="M50 56 51 35" stroke="#1B1917" stroke-width="2" stroke-linecap="round"/><circle cx="50" cy="56" r="3.2" fill="#B07A1E"/>`),
+  },
+  {
+    id: 'ny-gift', name: 'Gift', pack: 'newyear', aspect: 1, fixed: true,
+    svg: svg(100, 100, `<defs>${metal('m', N_GOLD)}<linearGradient id="k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3836"/><stop offset="1" stop-color="#0E0D0C"/></linearGradient></defs>` +
+      `<path d="M50 30C38 10 22 14 26 24 29 31 42 31 50 30ZM50 30C62 10 78 14 74 24 71 31 58 31 50 30Z" fill="url(#m)" stroke="#7E520D" stroke-width="1.2"/>` +
+      `<rect x="14" y="30" width="72" height="18" rx="2" fill="url(#k)"/><rect x="20" y="48" width="60" height="44" rx="2" fill="url(#k)"/>` +
+      `<rect x="44" y="30" width="12" height="62" fill="url(#m)"/><rect x="14" y="36" width="72" height="6" fill="url(#m)" opacity=".9"/>`),
+  },
+  { id: 'ny-balloon-rose', name: 'Rose balloon', pack: 'newyear', aspect: 0.62, fixed: true, svg: svg(62, 100, shinyBalloon('b', 31, 32, 24, N_ROSE, 0.6)) },
+  { id: 'ny-balloon-pink', name: 'Pink balloon', pack: 'newyear', aspect: 0.62, fixed: true, svg: svg(62, 100, shinyBalloon('b', 31, 32, 24, N_BLUSH, 0.6)) },
+  { id: 'ny-heart', name: 'Heart balloon', pack: 'newyear', aspect: 0.8, fixed: true, svg: svg(80, 100, heartBalloon(40, 34, 30, N_ROSE)) },
+  { id: 'ny-year-rose', name: 'Year in rose gold', pack: 'newyear', aspect: 2, fixed: true, words: { year: true, shine: 'rose' } },
+  {
+    id: 'ny-disco', name: 'Disco ball', pack: 'newyear', aspect: 0.8, fixed: true,
+    svg: svg(80, 100, `<defs><radialGradient id="d" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#FFEDE5"/><stop offset=".55" stop-color="#E2A893"/><stop offset="1" stop-color="#9E5E4C"/></radialGradient><clipPath id="dc"><circle cx="40" cy="60" r="34"/></clipPath></defs>` +
+      `<path d="M40 2V26" stroke="#9E5E4C" stroke-width="1.6"/><circle cx="40" cy="60" r="34" fill="url(#d)"/><g clip-path="url(#dc)">` +
+      Array.from({ length: 64 }, (_, i) => { const row = Math.floor(i / 8); const col = i % 8; const tone = (row * 3 + col * 5) % 7; return `<rect x="${6 + col * 8.6}" y="${26 + row * 8.6}" width="7.4" height="7.4" fill="${tone < 2 ? '#FFF6F0' : tone < 4 ? '#F0C2B1' : '#B9725F'}" opacity="${tone < 2 ? '.85' : '.45'}"/>`; }).join('') +
+      `</g><circle cx="40" cy="60" r="34" fill="none" stroke="#87473A" stroke-width="1"/><path d="${sparklePath(27, 46, 8)}" fill="#fff"/>`),
+  },
+  {
+    id: 'ny-crown', name: 'Crown', pack: 'newyear', aspect: 1.25, fixed: true,
+    svg: svg(125, 100, `<defs>${metal('m', N_ROSE)}</defs><path d="M14 80 8 26 38 54 62 14 86 54 116 26 110 80Z" fill="url(#m)" stroke="#87473A" stroke-width="2" stroke-linejoin="round"/>` +
+      `<rect x="12" y="80" width="100" height="12" rx="2" fill="url(#m)" stroke="#87473A" stroke-width="2"/>` +
+      `<circle cx="8" cy="22" r="6" fill="#FFF0F3"/><circle cx="62" cy="10" r="6" fill="#FFF0F3"/><circle cx="116" cy="22" r="6" fill="#FFF0F3"/><circle cx="62" cy="64" r="7" fill="#F5BFCB" stroke="#87473A" stroke-width="1.4"/>`),
+  },
+  {
+    id: 'ny-bow', name: 'Bow', pack: 'newyear', aspect: 1.25, fixed: true,
+    svg: svg(125, 100, `<defs>${metal('m', N_GOLD)}</defs><path d="M62 42C44 16 10 18 12 40 14 58 44 54 62 42ZM62 42C80 16 114 18 112 40 110 58 80 54 62 42Z" fill="url(#m)" stroke="#7E520D" stroke-width="1.6"/>` +
+      `<path d="M58 46 40 92 52 86 58 96 64 50ZM66 46 84 92 72 86 66 96 60 50Z" fill="url(#m)" stroke="#7E520D" stroke-width="1.6" stroke-linejoin="round"/><circle cx="62" cy="43" r="9" fill="url(#m)" stroke="#7E520D" stroke-width="1.6"/>`),
+  },
+];
 
 export const STICKERS: StickerDef[] = [
   // ---------- Chic ----------
@@ -253,6 +396,8 @@ export const STICKERS: StickerDef[] = [
     id: 'dunes', name: 'Dunes', pack: 'liwa', aspect: 1.25,
     svg: svg(125, 100, `<path ${S} d="M6 78C26 60 44 60 62 72C78 54 100 52 119 66M6 94C34 80 60 82 86 90C96 86 108 85 119 88"/><path ${F} d="M88 12A18 18 0 1 0 104 38 14 14 0 1 1 88 12Z"/><path ${F} d="${sparklePath(34, 26, 7)}${sparklePath(58, 14, 4.5)}"/>`),
   },
+
+  ...NY_STICKERS,
 
   // ---------- Her own drawings, used as they are ----------
   { id: 'mp-star', name: 'Maison star', pack: 'maison', aspect: 130 / 230, img: '/brand/star-gold.png', fixed: true },

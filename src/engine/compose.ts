@@ -8,9 +8,10 @@ import { resolveLook } from '../config/looks';
 import { getLayout, type Layout } from '../config/layouts';
 import type { Frame } from '../config/frames';
 import { getFrame, getOccasion } from '../config/occasions';
-import { getSticker, STICKERS } from '../config/stickers';
+import { getSticker, STICKERS, type StickerDef } from '../config/stickers';
 import type { Design, EventInfo, Session, Sticker } from '../types';
 import { BRAND } from './brand';
+import { GOLD, PARTY, ROSE, partyDecor, partyGround, shinyText, streaks, yearFor } from './party';
 
 export { BRAND };
 
@@ -59,6 +60,11 @@ export async function assetsReady(design: Design): Promise<void> {
     waits.push(document.fonts.load(`400 60px ${SCRIPT}`, 'Happy Birthday Lucky to Have You').catch(() => null));
     waits.push(document.fonts.load('500 60px "EB Garamond"', 'A').catch(() => null));
   }
+  // The New Year papers and cards: the shiny year and the Arabic greeting.
+  if (frame.party || frame.card?.startsWith('ny-')) {
+    waits.push(document.fonts.load('800 60px Jost', 'HAPPY NEW YEAR 2027').catch(() => null));
+    waits.push(document.fonts.load('700 60px "Aref Ruqaa"', 'كل عام وأنتم بخير').catch(() => null));
+  }
   await Promise.all(waits);
 }
 
@@ -66,12 +72,43 @@ export function stickerSrc(id: string, color: string): string | null {
   const def = getSticker(id);
   if (!def) return null;
   if (def.img) return def.img;
+  if (def.words) return wordsSticker(def);
   return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent((def.svg ?? '').split('currentColor').join(color));
 }
 
+const painted = new Map<string, string>();
+/**
+ * A sticker of shiny words (the year, Happy New Year), drawn with the site's bold font.
+ * It is kept once the font has loaded; until then it is drawn again each time.
+ */
+function wordsSticker(def: StickerDef): string {
+  const hit = painted.get(def.id);
+  if (hit) return hit;
+  const words = def.words!;
+  const p = words.shine === 'rose' ? ROSE : GOLD;
+  const H = 300;
+  const W = Math.round(H * def.aspect);
+  const c = document.createElement('canvas');
+  c.width = W;
+  c.height = H;
+  const ctx = c.getContext('2d')!;
+  const lines = words.year ? [yearFor(new Date())] : (words.lines ?? []);
+  if (lines.length === 1) shinyText(ctx, lines[0], W / 2, H * 0.78, H * 0.86, p, W * 0.94);
+  else {
+    shinyText(ctx, lines[0], W / 2, H * 0.44, H * 0.4, p, W * 0.94);
+    shinyText(ctx, lines[1] ?? '', W / 2, H * 0.9, H * 0.36, p, W * 0.94);
+  }
+  const url = c.toDataURL('image/png');
+  if (document.fonts.check('800 40px Jost', lines.join(' '))) painted.set(def.id, url);
+  return url;
+}
+
 function stickerImage(id: string, color: string) {
+  const def = getSticker(id);
   const src = stickerSrc(id, color);
-  return src ? image(`st|${id}|${getSticker(id)?.fixed ? '' : color}`, src) : null;
+  if (!src) return null;
+  // A words sticker may be drawn again once the font is in, so its picture is keyed by what it holds.
+  return image(def?.words ? `st|${id}|${src.length}` : `st|${id}|${def?.fixed ? '' : color}`, src);
 }
 
 const tinted = new Map<string, HTMLCanvasElement>();
@@ -119,6 +156,7 @@ export async function preloadAssets(): Promise<void> {
       document.fonts.load('600 40px Caveat', 'Maison'),
       document.fonts.load('400 28px Jost', 'MAISON 2026'),
       document.fonts.load('500 28px Jost', 'MAISON 2026'),
+      document.fonts.load('800 40px Jost', 'HAPPY NEW YEAR 2027'),
       document.fonts.load('700 40px "Aref Ruqaa"', 'عيد ميلاد سعيد 2027'),
       document.fonts.load(`400 40px ${SCRIPT}`, 'Happy Birthday'),
     ]);
@@ -263,6 +301,15 @@ function pictureFill(ctx: CanvasRenderingContext2D, W: number, H: number, src: s
 export function paper(ctx: CanvasRenderingContext2D, W: number, H: number, frame: Frame, s: number, pattern = true) {
   ctx.fillStyle = frame.bg;
   ctx.fillRect(0, 0, W, H);
+  if (frame.party) {
+    // New Year: the colour falls from top to bottom, gold dust, and gold light along the top and bottom edges.
+    const st = PARTY[frame.party];
+    const n = frame.party === 'black' ? 1 : frame.party === 'pearl' ? 2 : 3;
+    partyGround(ctx, W, H, st, s, 91 + n);
+    streaks(ctx, 8 * s, W - 8 * s, 0, 64 * s, st.streak, 31 + n, { step: 16 * s, w: 4 * s });
+    // The light rising from the bottom leaves the middle clear for the date.
+    streaks(ctx, 8 * s, W - 8 * s, H, 88 * s, st.streak, 41 + n, { step: 16 * s, w: 4 * s, up: true, skip: (x) => x > W * 0.3 && x < W * 0.7 });
+  }
   if (frame.image) pictureFill(ctx, W, H, frame.image);
   if (pattern) drawPattern(ctx, W, H, frame, s);
   ctx.save();
@@ -296,7 +343,9 @@ function footer(ctx: CanvasRenderingContext2D, layout: Layout, frame: Frame, des
   const dateText = (event?.sub || '').trim().toUpperCase()
     || (design.showDate ? session.takenAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }).toUpperCase() : '');
   const accent = frame.accent ?? frame.ink;
-  const maxW = (f.w - 190) * s;
+  const party = frame.party ? PARTY[frame.party] : null;
+  // On a New Year paper the balloons stand in the footer's corners, so the words keep to the middle.
+  const maxW = (f.w - (party ? 560 : 190)) * s;
   const mark = logo(frame.logo);
 
   // Build the lines once at size k, measure them, and shrink everything together if they do not fit.
@@ -335,29 +384,36 @@ function footer(ctx: CanvasRenderingContext2D, layout: Layout, frame: Frame, des
       captionLine(84, 30 * u);
       dateLine(28);
     } else {
+      if (party) {
+        // New Year: the big shiny year first, then HAPPY NEW YEAR without the year.
+        const yh = 150 * u;
+        lines.push({ h: yh, gap: 14 * u, draw: (y) => shinyText(ctx, yearFor(session.takenAt), cx, y + yh * 0.9, 172 * u, party.text, maxW) });
+      }
       const ar = isArabic(greet.main);
       const size = (ar ? 112 : 104) * u;
-      lines.push({
+      const mainLine: Line = {
         h: size * (ar ? 1.12 : 0.92), gap: 12 * u,
         draw: (y) => {
           ctx.fillStyle = accent;
           const px = fitted(ctx, greet.main, size, maxW, (v) => setHand(ctx, greet.main, v));
           ctx.fillText(greet.main, cx, y + size * (ar ? 0.5 : 0.46) + (size - px) * 0.1);
         },
-      });
-      if (greet.sub) {
-        lines.push({
-          h: 25 * u, gap: 24 * u,
-          draw: (y) => {
-            ctx.fillStyle = frame.ink;
-            let px = 25 * u;
-            ctx.font = `500 ${px}px Jost, sans-serif`;
-            const w = spacedWidth(ctx, greet.sub, 9 * u);
-            if (w > maxW) { px *= maxW / w; ctx.font = `500 ${px}px Jost, sans-serif`; }
-            spacedText(ctx, greet.sub, cx, y + (25 * u) / 2, 9 * u * (px / (25 * u)));
-          },
-        });
-      }
+      };
+      const sub = party ? greet.sub.replace(/\s*\d{4}$/, '') : greet.sub;
+      const subLine: Line = {
+        h: 25 * u, gap: 24 * u,
+        draw: (y) => {
+          ctx.fillStyle = frame.ink;
+          let px = 25 * u;
+          ctx.font = `500 ${px}px Jost, sans-serif`;
+          const w = spacedWidth(ctx, sub, 9 * u);
+          if (w > maxW) { px *= maxW / w; ctx.font = `500 ${px}px Jost, sans-serif`; }
+          spacedText(ctx, sub, cx, y + (25 * u) / 2, 9 * u * (px / (25 * u)));
+        },
+      };
+      // New Year reads: the year, HAPPY NEW YEAR, then the Arabic greeting.
+      if (party && sub) lines.push({ ...subLine, gap: 18 * u }, mainLine);
+      else lines.push(mainLine, ...(sub ? [subLine] : []));
       captionLine(66, 20 * u);
       logoLine(430, 20 * u);
       dateLine(24);
@@ -481,6 +537,7 @@ export function renderStrip(session: Session, design: Design, opts: StripOpts): 
     ctx.strokeRect(x, y, w, h);
   });
   drawOrnaments(ctx, layout, frame, s);
+  if (frame.party) partyDecor(ctx, layout, frame.party, s);
   footer(ctx, layout, frame, design, session, s, opts.event ?? null);
   for (const st of design.stickers) drawSticker(ctx, st, W, H);
   return c;

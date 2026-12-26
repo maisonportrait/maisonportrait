@@ -2,6 +2,7 @@ import { inAppBrowser, type CamError } from '../engine/camera';
 import { Wordmark } from './Landing';
 import { ChristmasNight, NightSky, SantaHat, type Scene } from '../ui/Festive';
 import { DesertFloor } from '../ui/Liwa';
+import { PartyNight } from '../ui/NewYear';
 import { IconBack } from '../ui/icons';
 
 interface Props {
@@ -17,7 +18,8 @@ export function Permission({ error, busy, scene, onAllow, onDemo, onBack }: Prop
   const app = inAppBrowser();
   const xmas = scene === 'christmas';
   const liwa = scene === 'liwa';
-  const night = xmas || liwa;
+  const ny = scene === 'newyear';
+  const night = xmas || liwa || ny;
 
   let help: string | null = null;
   if (error && app) {
@@ -34,6 +36,7 @@ export function Permission({ error, busy, scene, onAllow, onDemo, onBack }: Prop
     <main className={'page' + (scene ? ' is-' + scene : '')}>
       {xmas && <ChristmasNight />}
       {liwa && <><NightSky gold /><DesertFloor /></>}
+      {ny && <PartyNight />}
       <header className="page-head has-back">
         <button type="button" className="icon-btn" onClick={onBack} aria-label="Back"><IconBack /></button>
         <Wordmark />
@@ -52,7 +55,7 @@ export function Permission({ error, busy, scene, onAllow, onDemo, onBack }: Prop
         </button>
         {error && <button type="button" className="link-caps" onClick={onDemo}>CONTINUE IN DEMO MODE</button>}
         <div className="hand permission-note">
-          {xmas ? <>Merry moments<br />look good on you.</> : liwa ? <>Desert nights<br />look good on you.</> : <>Real moments<br />look good on you.</>}
+          {xmas ? <>Merry moments<br />look good on you.</> : liwa ? <>Desert nights<br />look good on you.</> : ny ? <>Golden moments<br />look good on you.</> : <>Real moments<br />look good on you.</>}
         </div>
       </section>
     </main>

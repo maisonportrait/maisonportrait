@@ -3,6 +3,7 @@ import { Wordmark } from './Landing';
 import { BRAND } from '../engine/compose';
 import { ChristmasNight, Garland, Land, NightSky, SnowCap, SnowDrift, Strands, type Scene } from '../ui/Festive';
 import { DesertLand } from '../ui/Liwa';
+import { PartyNight } from '../ui/NewYear';
 
 /** The short wait while the print is made. The first print is really drawn during this time. */
 export function Developing({ work, scene, onDone }: { work: () => void; scene: Scene | null; onDone: () => void }) {
@@ -28,6 +29,7 @@ export function Developing({ work, scene, onDone }: { work: () => void; scene: S
     <main className={'page' + (scene ? ' is-' + scene : '')}>
       {xmas && <ChristmasNight />}
       {liwa && <NightSky gold />}
+      {scene === 'newyear' && <PartyNight />}
       <header className="page-head"><Wordmark /></header>
       <section className="landing">
         <div className="facade is-inside">

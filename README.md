@@ -76,7 +76,15 @@ Occasions switch themselves on. Nobody has to remember to do it.
 
 While an occasion runs, the landing page shows its greeting, the editor opens on the Occasion tab, and that occasion comes first with a "Now" tag. Guests can still pick any other occasion, or Everyday.
 
-In the Stickers, Emoji and Words trays the occasions always come first, in the order Christmas, Birthday, New Year, then the everyday groups. A row of buttons above the tray jumps to each group.
+In the Stickers, Emoji and Words trays the occasions always come first, in the same order as the Occasion tab: the one running today first, then Christmas, Birthday, New Year, then the everyday groups. A row of buttons above the tray jumps to each group.
+
+### New Year
+
+While New Year runs (27 Dec to 2 Jan) the whole booth is dressed in black and gold: gold lights across the top, a gold firework on each side of the logo, bunches of shiny balloons at the foot of the booth and a gold ENTER button (`src/ui/NewYear.tsx`). Her Liwa sign stays on the booth until 2 January.
+
+Three styles, each as a one-photo card (1080×1920, the size of a story) and as a strip paper: **Black & Gold**, **Pearl & Gold** and **Rose Gold**. Each has HAPPY NEW YEAR, the Arabic greeting, shiny balloons, gold fireworks, gold light along the edges and a big shiny year. The year changes by itself. They are drawn in code in `src/engine/party.ts` and `src/engine/cards.ts`, so there are no picture files.
+
+Eighteen full-colour New Year stickers (balloons, the year in gold and rose gold, Happy New Year, fireworks, a sparkler, a midnight clock, a disco ball and more), and eight New Year looks: Gold Sparkle (the booth starts on it), Gold Hour, Gold Confetti, Pearl Glow, Glam B&W, Rose Glow, Disco Lights and Pink Confetti. The sparkles, the confetti and the disco lights move in the live camera and are frozen into the photo.
 
 ### Birthday cards
 

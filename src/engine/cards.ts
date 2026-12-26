@@ -3,10 +3,14 @@
 //              "Happy Birthday" across the top and the Maison Portrait logo at the bottom
 //   ace        an ace of hearts playing card, the photo in a lace heart, "Lucky to Have You"
 //   liwa       the owner's Liwa event poster, the photo held up as a print in front of the booth
+//   ny-black, ny-pearl, ny-rose
+//              New Year in three colours: HAPPY NEW YEAR on top, the photo framed by shiny balloons
+//              and gold fireworks, and a big shiny year at the bottom (drawn in engine/party.ts)
 // The words use the free script closest to the Maison Portrait logo, made a little bolder to match it.
 // Sizes are in pixels of the full-size card, multiplied by `s`.
 import type { CardId } from '../config/frames';
 import { BRAND, image, logo, paper } from './compose';
+import { NY_ARABIC, PARTY, arabicLine, partyBalloon, partyGround, shinyStar, shinyText, sparkBurst, streaks, yearFor, type PartyId } from './party';
 
 export const SCRIPT = '"Waiting for the Sunrise", cursive';
 
@@ -27,6 +31,7 @@ const ART = { key: 'card|starlight', src: '/papers/birthday-frame.jpg' };
 // White where the torn paper is, so the photo can take its shape.
 const WINDOW = { key: 'card|starlight-window', src: '/papers/birthday-frame-window.png' };
 const POSTER = { key: 'card|liwa', src: '/papers/liwa-poster.jpg' };
+const NY_WINDOW: Rect = { x: 128, y: 380, w: 824, h: 1092 };
 
 export const CARDS: Record<CardId, CardDef> = {
   // The size of an Instagram story, so the story is the card itself.
@@ -36,6 +41,10 @@ export const CARDS: Record<CardId, CardDef> = {
   // the fort and the hours: rows 591 to 833). The print starts under "IN LIWA" (ends at row 480)
   // and stops above "A little desert memory." (starts at row 1692).
   liwa: { w: 1080, h: 1920, window: { x: 160, y: 578, w: 760, h: 950 }, assets: [POSTER] },
+  // New Year, the size of an Instagram story. The photo is 3:4, with its corners cut round.
+  'ny-black': { w: 1080, h: 1920, window: NY_WINDOW, assets: [] },
+  'ny-pearl': { w: 1080, h: 1920, window: NY_WINDOW, assets: [] },
+  'ny-rose': { w: 1080, h: 1920, window: NY_WINDOW, assets: [] },
 };
 
 const BURGUNDY = '#7A1626';
@@ -346,8 +355,87 @@ function liwa(ctx: Ctx, W: number, H: number, s: number, photoAt: PhotoAt, when:
   ctx.restore();
 }
 
+/** The New Year photo's outline: a rectangle whose four corners are cut in with a curve. */
+function nyWindowPath(ctx: Ctx) {
+  const { x, y, w, h } = NY_WINDOW;
+  const c = 72;
+  ctx.beginPath();
+  ctx.moveTo(x + c, y);
+  ctx.lineTo(x + w - c, y);
+  ctx.quadraticCurveTo(x + w - c, y + c, x + w, y + c);
+  ctx.lineTo(x + w, y + h - c);
+  ctx.quadraticCurveTo(x + w - c, y + h - c, x + w - c, y + h);
+  ctx.lineTo(x + c, y + h);
+  ctx.quadraticCurveTo(x + c, y + h - c, x, y + h - c);
+  ctx.lineTo(x, y + c);
+  ctx.quadraticCurveTo(x + c, y + c, x + c, y);
+  ctx.closePath();
+}
+
+/**
+ * New Year: HAPPY NEW YEAR and the Arabic greeting on top, the photo framed by shiny balloons and
+ * gold fireworks, a big shiny year and her logo at the bottom, with gold light hanging along both edges.
+ */
+function newYear(ctx: Ctx, id: PartyId, s: number, photoAt: PhotoAt, when: Date) {
+  const st = PARTY[id];
+  const n = id === 'black' ? 1 : id === 'pearl' ? 2 : 3;
+  const B = (i: number) => st.balloons[i % st.balloons.length];
+  ctx.save();
+  ctx.scale(s, s);
+  partyGround(ctx, 1080, 1920, st, 1, 81 + n);
+  streaks(ctx, 8, 1072, 0, 140, st.streak, 11 + n, { step: 10, w: 2.8 });
+  sparkBurst(ctx, 140, 256, 108, st.fire, 1, { w: 2.4, alpha: 0.9 });
+  sparkBurst(ctx, 944, 256, 108, st.fire, 2, { w: 2.4, alpha: 0.9 });
+  sparkBurst(ctx, 64, 940, 80, st.fire, 3, { w: 2.4, alpha: 0.7 });
+  sparkBurst(ctx, 1020, 1120, 80, st.fire, 4, { w: 2.4, alpha: 0.7 });
+  shinyText(ctx, 'HAPPY NEW YEAR', 540, 232, 80, st.text, 800);
+  shinyStar(ctx, 56, 200, 18, st.text);
+  shinyStar(ctx, 1024, 200, 18, st.text);
+  shinyStar(ctx, 240, 316, 12, st.text);
+  shinyStar(ctx, 840, 316, 12, st.text);
+  arabicLine(ctx, NY_ARABIC, 540, 332, 60, st.ar, 560);
+
+  // The photo.
+  const r = NY_WINDOW;
+  const shot = photoAt(Math.round(r.w * s), Math.round(r.h * s));
+  ctx.save();
+  nyWindowPath(ctx);
+  ctx.clip();
+  if (shot) ctx.drawImage(shot, r.x, r.y, r.w, r.h);
+  else { ctx.fillStyle = id === 'black' ? '#2A2722' : '#E8D9C6'; ctx.fillRect(r.x, r.y, r.w, r.h); }
+  ctx.restore();
+  nyWindowPath(ctx);
+  ctx.strokeStyle = st.streak;
+  ctx.lineWidth = 4.8;
+  ctx.stroke();
+
+  // Balloons over the corners of the photo.
+  partyBalloon(ctx, 148, 524, 68, B(0), { turn: -12, len: 1.1, seed: 1 });
+  partyBalloon(ctx, 224, 600, 48, B(1), { turn: 6, len: 1, seed: 2 });
+  partyBalloon(ctx, 972, 864, 64, B(2), { turn: 10, len: 1.2, seed: 3 });
+  partyBalloon(ctx, 132, 1336, 72, B(3), { turn: -8, len: 0.8, seed: 4 });
+  partyBalloon(ctx, 940, 1352, 64, B(4), { turn: 8, len: 0.8, seed: 5 });
+  partyBalloon(ctx, 1016, 1272, 44, B(1), { turn: 16, len: 0.8, seed: 6 });
+
+  // The bottom: gold light rising, fireworks, the year, stars and her logo.
+  streaks(ctx, 8, 1072, 1920, 128, st.streak, 21 + n, { step: 10, w: 2.8, up: true, skip: (x) => x > 360 && x < 720 });
+  sparkBurst(ctx, 168, 1692, 92, st.fire, 5, { w: 2.4, alpha: 0.8 });
+  sparkBurst(ctx, 920, 1680, 92, st.fire, 6, { w: 2.4, alpha: 0.8 });
+  shinyText(ctx, yearFor(when), 540, 1760, 304, st.text, 760);
+  shinyStar(ctx, 96, 1600, 28, st.text, 10);
+  shinyStar(ctx, 988, 1584, 32, st.text, -8);
+  shinyStar(ctx, 140, 1800, 20, st.text);
+  shinyStar(ctx, 940, 1812, 22, st.text);
+  const mark = logo(st.logo);
+  if (mark) ctx.drawImage(mark, 540 - 150, 1808, 300, 300 * BRAND.logoRatio);
+  ctx.restore();
+}
+
 export function drawCard(ctx: Ctx, id: CardId, W: number, H: number, s: number, photoAt: PhotoAt, when: Date = new Date()) {
   if (id === 'starlight') starlight(ctx, W, H, s, photoAt);
   else if (id === 'liwa') liwa(ctx, W, H, s, photoAt, when);
+  else if (id === 'ny-black') newYear(ctx, 'black', s, photoAt, when);
+  else if (id === 'ny-pearl') newYear(ctx, 'pearl', s, photoAt, when);
+  else if (id === 'ny-rose') newYear(ctx, 'rose', s, photoAt, when);
   else ace(ctx, W, H, s, photoAt);
 }

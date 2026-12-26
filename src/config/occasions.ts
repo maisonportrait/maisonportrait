@@ -24,9 +24,10 @@ export interface Occasion {
   /**
    * Dresses the whole booth while the occasion is running: decorations on the landing page,
    * and the booth starts on this occasion's card and look. Guests can still pick Everyday.
-   * Christmas (snow, garland, wreath) and Liwa (the owner's desert poster).
+   * Christmas (snow, garland, wreath), New Year (black and gold, balloons, fireworks)
+   * and Liwa (the owner's desert poster).
    */
-  scene?: 'christmas' | 'liwa';
+  scene?: 'christmas' | 'newyear' | 'liwa';
   /** The look the camera starts on when the booth is dressed. */
   look?: string;
   /**
@@ -103,14 +104,21 @@ export const OCCASIONS: Occasion[] = [
     id: 'new-year', name: 'New Year', nameAr: 'سنة جديدة', when: '27 Dec to 2 Jan',
     inSeason: (d) => between(d, 12, 27, 1, 2),
     greeting: (d) => ({ main: 'كل عام وأنتم بخير', sub: `HAPPY NEW YEAR ${comingYear(d)}` }),
+    // Three styles, each as a one-photo card and as a paper for the strip: black and gold, pearl and gold, rose gold.
     papers: [
-      { id: 'ny-midnight', name: 'Midnight', bg: '#12131C', ink: CREAM, logo: CREAM, accent: '#E6CF98', pattern: 'stars', patternColor: '#E6CF98', ornaments: ['fireworks'], palette: ['#E6CF98', '#F6F1E8', '#C9A24B'] },
-      { id: 'ny-gold', name: 'Gold', bg: '#EDE0C4', ink: INK, logo: INK, accent: '#7A5A1E', pattern: 'stars', patternColor: '#B8923A', ornaments: ['fireworks'], palette: ['#B8923A', '#1B1917', '#7A1626'] },
+      { id: 'ny-black-card', name: 'Black & Gold', bg: '#0E0D0C', ink: '#F4EBDA', logo: '#E9C979', card: 'ny-black' },
+      { id: 'ny-pearl-card', name: 'Pearl & Gold', bg: '#FBF7F0', ink: '#3B2F22', logo: '#A87A22', card: 'ny-pearl' },
+      { id: 'ny-rose-card', name: 'Rose Gold', bg: '#F6D9D3', ink: '#4A2A24', logo: '#A3574A', card: 'ny-rose' },
+      { id: 'ny-black', name: 'Black strip', bg: '#0E0D0C', ink: '#F4EBDA', logo: '#E9C979', accent: '#E3B04B', party: 'black', palette: ['#E3B04B', '#F4F1EC', '#B07A1E'] },
+      { id: 'ny-pearl', name: 'Pearl strip', bg: '#FBF7F0', ink: '#3B2F22', logo: '#A87A22', accent: '#A87A22', party: 'pearl', palette: ['#E3B04B', '#C98A28', '#F4F1EC'] },
+      { id: 'ny-rose', name: 'Rose strip', bg: '#F6D9D3', ink: '#4A2A24', logo: '#A3574A', accent: '#B0604F', party: 'rose', palette: ['#D9967F', '#F2B2C1', '#FFFFFF'] },
     ],
-    icon: 'fireworks',
-    stickers: ['fireworks', 'sparkles', 'popper', 'disco', 'star', 'moon', 'balloon', 'party-hat', 'sparkle'],
+    icon: 'ny-firework',
+    stickers: ['ny-balloon-gold', 'ny-balloon-white', 'ny-balloon-confetti', 'ny-balloons', 'ny-year', 'ny-hny', 'ny-firework', 'ny-stars', 'ny-sparkler', 'ny-clock', 'ny-gift', 'ny-balloon-rose', 'ny-balloon-pink', 'ny-heart', 'ny-year-rose', 'ny-disco', 'ny-crown', 'ny-bow'],
     words: (d) => [`${comingYear(d)}`, 'سنة جديدة سعيدة', 'Happy New Year', `Hello ${comingYear(d)}`, 'New year, same girls'],
     emoji: ['🎆', '🎇', '🎉', '🎊', '✨', '⭐', '🥳', '🕛', '🌙', '💫'],
+    scene: 'newyear',
+    look: 'goldsparkle',
   },
   {
     // Her event at Mezair'ah Fort in Liwa with Project*2, 21 Dec to 2 Jan, styled on her poster.

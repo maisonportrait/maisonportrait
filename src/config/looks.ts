@@ -3,9 +3,9 @@
 import { NEUTRAL, type LookParams } from '../engine/filter';
 import { cssFilter, layer, scaleOps, scaleOverlays, type Layer } from '../engine/cssgram';
 
-// The owner keeps four groups: Christmas (only in season), Classics, Popular and City,
+// The owner keeps four groups: Christmas and New Year (only in season), Classics, Popular and City,
 // plus Liwa for guests who come from her Liwa event link.
-export type LookGroup = 'Liwa' | 'Christmas' | 'Classics' | 'Popular' | 'City';
+export type LookGroup = 'Liwa' | 'Christmas' | 'New Year' | 'Classics' | 'Popular' | 'City';
 
 export interface Look {
   id: string;
@@ -34,6 +34,41 @@ export const LOOKS: Look[] = [
     temp: 0.28, tint: 0.04, exposure: 0.02, contrast: 0.08, saturation: 0.05, hiTint: [1, 0.9, 0.72], hiAmt: 0.15,
     glow: 0.45, soft: 0.08, vignette: 0.4, grain: 0.15, lights: 1,
   }, 'christmas'),
+
+  // New Year, in the colours of the three New Year cards: black and gold, pearl and gold, rose gold.
+  // The glints, the confetti and the disco lights move in the live camera and are frozen into the photo.
+  look('goldsparkle', 'Gold Sparkle', 'New Year', {
+    temp: 0.18, exposure: 0.02, contrast: 0.1, hiTint: [1, 0.9, 0.7], hiAmt: 0.15, glow: 0.3, vignette: 0.3,
+    glints: 1, fxA: [1, 0.83, 0.45],
+  }, 'new-year'),
+  look('goldhour', 'Gold Hour', 'New Year', {
+    temp: 0.32, tint: 0.05, exposure: 0.06, contrast: 0.06, saturation: 0.08, hiTint: [1, 0.86, 0.6], hiAmt: 0.24,
+    glow: 0.42, vignette: 0.25, smooth: 0.4,
+  }, 'new-year'),
+  look('goldconfetti', 'Gold Confetti', 'New Year', {
+    temp: 0.08, exposure: 0.05, contrast: 0.06, saturation: 0.06, smooth: 0.3,
+    confetti: 1, fxA: [0.89, 0.69, 0.29], fxB: [0.98, 0.86, 0.55],
+  }, 'new-year'),
+  look('pearlglow', 'Pearl Glow', 'New Year', {
+    tint: 0.14, temp: 0.06, exposure: 0.1, fade: 0.1, saturation: -0.04, hiTint: [1, 0.9, 0.92], hiAmt: 0.22,
+    glow: 0.45, soft: 0.12, smooth: 0.55,
+  }, 'new-year'),
+  look('glambw', 'Glam B&W', 'New Year', {
+    bw: 1, contrast: 0.28, exposure: 0.04, hiTint: [0.92, 0.96, 1], hiAmt: 0.12, glow: 0.35, vignette: 0.2,
+    glints: 0.9, fxA: [1, 1, 1],
+  }, 'new-year'),
+  look('roseglow', 'Rose Glow', 'New Year', {
+    tint: 0.14, temp: 0.16, exposure: 0.07, fade: 0.08, saturation: 0.02, hiTint: [1, 0.86, 0.8], hiAmt: 0.24,
+    shTint: [0.18, 0.08, 0.08], shAmt: 0.2, glow: 0.4, soft: 0.06, smooth: 0.5,
+  }, 'new-year'),
+  look('disco', 'Disco Lights', 'New Year', {
+    tint: 0.16, contrast: 0.12, saturation: 0.14, shTint: [0.2, 0.06, 0.24], shAmt: 0.25, hiTint: [1, 0.85, 0.95], hiAmt: 0.18,
+    glow: 0.25, vignette: 0.3, spots: 0.9, fxA: [1, 0.55, 0.75], fxB: [0.78, 0.6, 1],
+  }, 'new-year'),
+  look('pinkconfetti', 'Pink Confetti', 'New Year', {
+    temp: 0.08, tint: 0.06, exposure: 0.05, contrast: 0.06, saturation: 0.06, smooth: 0.3,
+    confetti: 1, fxA: [0.95, 0.55, 0.68], fxB: [0.85, 0.59, 0.5],
+  }, 'new-year'),
 
   // Liwa: the colours of her desert poster. Warm gold light, rose sand, and a green desert night.
   look('desertgold', 'Desert Gold', 'Liwa', {
@@ -109,7 +144,7 @@ export const LOOKS: Look[] = [
   }),
 ];
 
-export const LOOK_GROUPS: LookGroup[] = ['Liwa', 'Christmas', 'Classics', 'Popular', 'City'];
+export const LOOK_GROUPS: LookGroup[] = ['Liwa', 'Christmas', 'New Year', 'Classics', 'Popular', 'City'];
 
 /** Is this look offered right now? Seasonal looks show while their occasion is chosen, or while they are in use. */
 export const lookOffered = (l: Look, occasionId: string, current: string) => !l.occasion || l.occasion === occasionId || l.id === current;
@@ -139,6 +174,7 @@ export function scaleLook(p: LookParams, amount: number): LookParams {
     grain: p.grain * a, vignette: p.vignette * a, glow: p.glow * a, soft: p.soft * a, leak: p.leak * a,
     aberr: p.aberr * a, halftone: p.halftone * a, scan: p.scan * a, poster: p.poster * a,
     snow: p.snow * a, lights: p.lights * a, smooth: p.smooth * a,
+    glints: p.glints * a, confetti: p.confetti * a, spots: p.spots * a,
     overlays: scaleOverlays(p.overlays, a), css: scaleOps(p.css, a),
   };
 }

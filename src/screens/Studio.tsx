@@ -3,7 +3,7 @@ import { cardShot, isArabic, onAssetReady, printSize, renderStrip, stickerSrc, t
 import { LOOKS, lookOffered, type Touches } from '../config/looks';
 import { LAYOUTS, getLayout } from '../config/layouts';
 import type { Frame } from '../config/frames';
-import { EMOJI_GROUPS, EVERYDAY, WORDS_AR, WORDS_EN, emojiOk, firstPrintPaper, getFrame, getOccasion, orderedOccasions, papersFor, visibleOccasions } from '../config/occasions';
+import { EMOJI_GROUPS, EVERYDAY, WORDS_AR, WORDS_EN, emojiOk, firstPrintPaper, getFrame, getOccasion, orderedOccasions, papersFor } from '../config/occasions';
 import { PACKS, STICKERS, STICKER_COLORS, TRAY_PACKS, getSticker } from '../config/stickers';
 import { LookPicker } from '../ui/LookPicker';
 import { LayoutIcon } from '../ui/LayoutIcon';
@@ -55,7 +55,8 @@ function graphemes(text: string): string[] {
 
 /** The small tile for a paper. A card shows itself, drawn with the guest's photo (`card`). */
 function swatch(f: Frame, card?: string): CSSProperties {
-  if (card) return { backgroundColor: f.bg, backgroundImage: `url(${card})`, backgroundSize: 'cover', backgroundPosition: 'center' };
+  // A New Year strip shows its foot, where the big shiny year is.
+  if (card) return { backgroundColor: f.bg, backgroundImage: `url(${card})`, backgroundSize: 'cover', backgroundPosition: f.party ? 'center bottom' : 'center' };
   if (f.image) return { backgroundColor: f.bg, backgroundImage: `url(${f.image.replace('/papers/', '/papers/thumbs/')})`, backgroundSize: 'cover', backgroundPosition: 'center' };
   const c = f.patternColor ?? f.accent ?? f.ink;
   if (f.pattern === 'stripes') return { background: `repeating-linear-gradient(90deg, ${f.bg} 0 6px, ${c}99 6px 7.5px)` };
@@ -109,7 +110,8 @@ export function Studio({ session, design, patch, event, now, pinned, startTab, s
   const size = printSize(design);
   const occasion = getOccasion(design.occasionId);
   const occasions = useMemo(() => orderedOccasions(now, pinned), [now, pinned]);
-  const trayOccasions = useMemo(() => visibleOccasions(pinned), [pinned]);
+  // The trays follow the Occasion tab: the link's occasion and the one running today come first.
+  const trayOccasions = occasions;
   const papers = papersFor(design.occasionId);
 
   // Tall strips are shown bigger while decorating, so stickers are easy to place.
@@ -161,12 +163,12 @@ export function Studio({ session, design, patch, event, now, pinned, startTab, s
     return c.toDataURL('image/jpeg', 0.8);
   }), [session]);
 
-  // The card tiles in Paper show the card itself, with the guest's photo in it.
+  // The card tiles in Paper show the card itself, with the guest's photo in it. The New Year papers too.
   const cardTiles = useMemo(() => {
     const out: Record<string, string> = {};
     if (tab !== 'paper') return out;
     for (const f of papers) {
-      if (!f.card) continue;
+      if (!f.card && !f.party) continue;
       const k = 150 / printSize({ ...design, frameId: f.id }).w;
       out[f.id] = renderStrip(session, { ...design, frameId: f.id, stickers: [] }, { scale: k }).toDataURL('image/jpeg', 0.85);
     }

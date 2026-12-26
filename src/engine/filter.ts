@@ -34,6 +34,11 @@ export interface LookParams {
   snow: number; // 0..1, falling snow (moves in the live camera, frozen in the photo)
   lights: number; // 0..1, warm fairy lights glowing around the edges
   smooth: number; // 0..1, soft skin: smooths skin and keeps eyes, lashes and hair sharp
+  glints: number; // 0..1, little stars of light that twinkle, in fxA (New Year)
+  confetti: number; // 0..1, falling confetti in fxA, fxB and white (New Year)
+  spots: number; // 0..1, disco lights drifting over the picture, in fxA, fxB and white (New Year)
+  fxA: RGB; // first colour of the glints, confetti and disco lights
+  fxB: RGB; // second colour of the confetti and disco lights
   overlays: Overlay[]; // sheets of colour laid over the photo, as in CSS (see cssgram.ts)
   css: CssOp[]; // CSS filter steps, applied after the overlays
 }
@@ -44,6 +49,7 @@ export const NEUTRAL: LookParams = {
   shTint: [0, 0, 0], shAmt: 0, hiTint: [1, 1, 1], hiAmt: 0,
   grain: 0, vignette: 0, glow: 0, soft: 0, leak: 0, aberr: 0,
   halftone: 0, scan: 0, poster: 0, geo: 0, snow: 0, lights: 0, smooth: 0,
+  glints: 0, confetti: 0, spots: 0, fxA: [1, 0.82, 0.45], fxB: [1, 1, 1],
   overlays: [], css: [],
 };
 
@@ -82,6 +88,8 @@ uniform float uShAmt, uHiAmt;
 uniform float uGrain, uVignette, uGlow, uSoft, uLeak, uAberr, uHalftone, uScan, uPoster;
 uniform float uGeo;
 uniform float uSnow, uLights, uTime, uSmooth;
+uniform float uGlints, uConfetti, uSpots;
+uniform vec3 uFxA, uFxB;
 uniform mat4 uCss[${MAX_OPS}];
 uniform vec4 uOvColor[${MAX_OVERLAYS * 3}];
 uniform vec3 uOvAt[${MAX_OVERLAYS}];
@@ -159,6 +167,68 @@ vec3 fairyLights(float t) {
   float edge = smoothstep(0.7, 1.1, length((vUv - 0.5) * 2.0));
   vec3 col = mix(vec3(1.0, 0.78, 0.42), vec3(1.0, 0.9, 0.7), fract(h * 9.0));
   return col * (disc * 0.55 + halo * 0.35) * twinkle * edge * step(0.35, h);
+}
+
+// New Year: little four-point stars of light that twinkle now and then, and soft round bokeh,
+// stronger towards the edges so the face stays clear.
+vec3 glintField(float t) {
+  float asp = uRes.x / uRes.y;
+  vec2 p = vec2(vUv.x * asp, vUv.y) * 3.4;
+  vec2 cell = floor(p);
+  vec2 f = fract(p) - 0.5;
+  float h = hash(cell + 41.0);
+  vec2 d = f - (vec2(hash(cell + 3.0), hash(cell + 9.0)) - 0.5) * 0.6;
+  float size = 0.26 + 0.2 * fract(h * 13.0);
+  vec2 a = abs(d) / size;
+  float rays = max(0.0, 1.0 - a.x * 9.0 - a.y * 0.9) + max(0.0, 1.0 - a.y * 9.0 - a.x * 0.9);
+  float core = 1.0 - smoothstep(0.0, 0.22, length(d) / size);
+  float tw = pow(0.5 + 0.5 * sin(t * (1.4 + h * 2.2) + h * 40.0), 2.0);
+  float star = (rays * 0.9 + core) * tw * step(0.35, h);
+  vec2 p2 = vec2(vUv.x * asp, vUv.y) * 2.6 + vec2(0.0, t * 0.03);
+  vec2 cell2 = floor(p2);
+  float h2 = hash(cell2 + 77.0);
+  vec2 c2 = vec2(0.25 + 0.5 * hash(cell2 + 5.0), 0.25 + 0.5 * h2);
+  float r2 = 0.12 + 0.1 * fract(h2 * 7.0);
+  float bok = (1.0 - smoothstep(r2 * 0.6, r2, length(fract(p2) - c2))) * 0.3 * step(0.55, h2) * (0.6 + 0.4 * sin(t * 0.8 + h2 * 20.0));
+  float edge = 0.35 + 0.65 * smoothstep(0.35, 1.0, length((vUv - 0.5) * 2.0));
+  return uFxA * (star + bok) * edge;
+}
+
+// One layer of falling confetti: paper strips that spin and turn over, and little dots.
+vec4 confettiLayer(vec2 p, float scale, float speed, float t, float salt) {
+  vec2 q = p * scale;
+  q.y += t * speed * scale;
+  vec2 cell = floor(q);
+  float h = hash(cell + salt);
+  if (h > 0.5) return vec4(0.0);
+  vec2 d = fract(q) - 0.5 - (vec2(hash(cell + salt + 3.1), hash(cell + salt + 7.3)) - 0.5) * 0.5;
+  float ang = h * 40.0 + t * (1.5 + h * 3.0);
+  d = mat2(cos(ang), -sin(ang), sin(ang), cos(ang)) * d;
+  float flip = abs(cos(t * (2.0 + h * 4.0) + h * 20.0));
+  float strip = step(abs(d.x), 0.16) * step(abs(d.y), 0.06 * (0.3 + 0.7 * flip));
+  float dotm = 1.0 - smoothstep(0.07, 0.09, length(d));
+  float m = mix(strip, dotm, step(0.5, fract(h * 17.0)));
+  float pick = fract(h * 29.0);
+  vec3 col = pick < 0.45 ? uFxA : (pick < 0.8 ? uFxB : vec3(1.0, 0.98, 0.94));
+  return vec4(col, m);
+}
+
+// Disco lights: soft coloured spots drifting slowly across the picture.
+vec3 discoSpots(float t) {
+  float asp = uRes.x / uRes.y;
+  vec2 p = vec2(vUv.x * asp, vUv.y);
+  vec3 acc = vec3(0.0);
+  for (int i = 0; i < 9; i++) {
+    float fi = float(i);
+    vec2 c = vec2((0.5 + 0.45 * sin(t * (0.21 + fi * 0.03) + fi * 2.1)) * asp, 0.5 + 0.45 * cos(t * (0.17 + fi * 0.025) + fi * 1.3));
+    float r = 0.05 + 0.035 * fract(fi * 0.37);
+    float d = length(p - c);
+    float spot = (1.0 - smoothstep(r * 0.4, r, d)) * 0.5 + (1.0 - smoothstep(0.0, r * 2.4, d)) * 0.25;
+    float k = mod(fi, 3.0);
+    vec3 col = k < 1.0 ? uFxA : (k < 2.0 ? uFxB : vec3(1.0));
+    acc += col * spot;
+  }
+  return acc;
 }
 
 // CSS blend modes: b is the photo, s is the colour on top. The numbers follow BLENDS in cssgram.ts.
@@ -299,6 +369,22 @@ void main() {
     c = 1.0 - (1.0 - c) * (1.0 - clamp(fairyLights(uTime) * uLights, 0.0, 1.0));
   }
 
+  if (uSpots > 0.0) {
+    c = 1.0 - (1.0 - c) * (1.0 - clamp(discoSpots(uTime) * uSpots, 0.0, 1.0));
+  }
+
+  if (uGlints > 0.0) {
+    c = 1.0 - (1.0 - c) * (1.0 - clamp(glintField(uTime) * uGlints, 0.0, 1.0));
+  }
+
+  if (uConfetti > 0.0) {
+    vec2 cp = vec2(vUv.x * uRes.x / uRes.y, vUv.y);
+    vec4 far = confettiLayer(cp, 8.0, 0.09, uTime, 11.0);
+    vec4 near = confettiLayer(cp, 5.0, 0.12, uTime, 3.0);
+    c = mix(c, far.rgb, far.a * uConfetti * 0.85);
+    c = mix(c, near.rgb, near.a * uConfetti);
+  }
+
   if (uSnow > 0.0) {
     c = mix(c, vec3(1.0, 0.99, 0.97), snowField(uTime) * uSnow);
   }
@@ -318,6 +404,7 @@ const UNIFORMS = [
   'uTex', 'uRes', 'uScale', 'uSeed', 'uAmount', 'uExposure', 'uContrast', 'uSaturation', 'uTemp', 'uTint',
   'uFade', 'uBW', 'uDuo', 'uDuoA', 'uDuoB', 'uShTint', 'uHiTint', 'uShAmt', 'uHiAmt', 'uGrain', 'uVignette',
   'uGlow', 'uSoft', 'uLeak', 'uAberr', 'uHalftone', 'uScan', 'uPoster', 'uGeo', 'uSnow', 'uLights', 'uTime', 'uSmooth',
+  'uGlints', 'uConfetti', 'uSpots', 'uFxA', 'uFxB',
   'uCss', 'uOvColor', 'uOvAt', 'uOvHow', 'uOvCentre',
 ] as const;
 
@@ -460,6 +547,11 @@ export class FilterEngine {
     gl.uniform1f(u.uSnow!, p.snow);
     gl.uniform1f(u.uLights!, p.lights);
     gl.uniform1f(u.uSmooth!, p.smooth);
+    gl.uniform1f(u.uGlints!, p.glints);
+    gl.uniform1f(u.uConfetti!, p.confetti);
+    gl.uniform1f(u.uSpots!, p.spots);
+    gl.uniform3fv(u.uFxA!, p.fxA);
+    gl.uniform3fv(u.uFxB!, p.fxB);
     gl.uniformMatrix4fv(u.uCss!, false, packOps(p.css));
     const ov = packOverlays(p.overlays);
     gl.uniform4fv(u.uOvColor!, ov.colors);

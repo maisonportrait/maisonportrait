@@ -4,7 +4,7 @@
 import { useEffect, useRef } from 'react';
 import { seeded } from '../engine/ornaments';
 
-export type Scene = 'christmas' | 'liwa';
+export type Scene = 'christmas' | 'newyear' | 'liwa';
 
 const PINE = ['#1C3628', '#2B5238', '#4A7650'];
 const RED = '#B3202E';

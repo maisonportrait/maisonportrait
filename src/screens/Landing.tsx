@@ -4,6 +4,7 @@ import { IconArrow, IconBack, IconInstagram } from '../ui/icons';
 import { Link } from '../router';
 import { ChristmasNight, Garland, Gifts, Land, SantaHat, SnowCap, SnowDrift, Strands, Tree, Wreath, type Scene } from '../ui/Festive';
 import { LiwaLanding } from '../ui/Liwa';
+import { PartyBalloons, PartyNight } from '../ui/NewYear';
 import { activePromo, promoShort } from '../config/promo';
 import { openPoster } from '../site/poster';
 import type { EventInfo } from '../types';
@@ -34,6 +35,7 @@ interface Props {
 
 export function Landing({ event, greeting, scene, home, onEnter }: Props) {
   const xmas = scene === 'christmas';
+  const ny = scene === 'newyear';
   const [opening, setOpening] = useState(false);
   // Her event, on the booth's sign board. Not on a private event link.
   const promo = home ? activePromo() : null;
@@ -52,6 +54,7 @@ export function Landing({ event, greeting, scene, home, onEnter }: Props) {
   return (
     <main className={'page' + (event || greeting ? ' has-line' : '') + (scene ? ' is-' + scene : '')}>
       {xmas && <ChristmasNight />}
+      {ny && <PartyNight />}
       <header className={'page-head' + (home ? ' has-back' : '')}>
         {home && <Link to="/" className="icon-btn" aria-label="Back to the Maison Portrait home page"><IconBack /></Link>}
         <Wordmark />
@@ -93,6 +96,7 @@ export function Landing({ event, greeting, scene, home, onEnter }: Props) {
               {xmas ? <Wreath /> : <img className="facade-star" src="/brand/star-gold.png" alt="" />}
             </div>
             {xmas && <><Tree side="left" /><Tree side="right" /><Gifts side="left" /><Gifts side="right" /></>}
+            {ny && <><PartyBalloons side="left" /><PartyBalloons side="right" /></>}
           </div>
           <div className="facade-step">{xmas && <SnowDrift />}</div>
         </div>
