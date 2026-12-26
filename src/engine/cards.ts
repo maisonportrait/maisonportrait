@@ -32,9 +32,10 @@ export const CARDS: Record<CardId, CardDef> = {
   // The size of an Instagram story, so the story is the card itself.
   starlight: { w: 1080, h: 1920, window: { x: 89, y: 509, w: 930, h: 1192 }, assets: [ART, WINDOW] },
   ace: { w: 1200, h: 1680, window: { x: 170, y: 478, w: 860, h: 752 }, assets: [] },
-  // The photo as big as her poster allows: the print fills the space between her hours (ends at row 833)
-  // and her tagline "A little desert memory." (starts at row 1692), centred, in front of the booth.
-  liwa: { w: 1080, h: 1920, window: { x: 254, y: 876, w: 572, h: 714 }, assets: [POSTER] },
+  // At the owner's request the photo is big and covers her event text ("at PROJECT*2", the dates,
+  // the fort and the hours: rows 591 to 833). The print starts under "IN LIWA" (ends at row 480)
+  // and stops above "A little desert memory." (starts at row 1692).
+  liwa: { w: 1080, h: 1920, window: { x: 160, y: 578, w: 760, h: 950 }, assets: [POSTER] },
 };
 
 const BURGUNDY = '#7A1626';
@@ -304,8 +305,8 @@ function ace(ctx: Ctx, W: number, H: number, s: number, photoAt: PhotoAt) {
 }
 
 /**
- * Her Liwa poster as it is, and the guest's photo on a cream instant print, turned a little,
- * standing in front of the booth. Every line of her poster stays readable around it.
+ * Her Liwa poster, and the guest's photo big on a cream instant print, turned a little,
+ * in front of her event text and the booth. The title, "IN LIWA" and the tagline stay readable.
  * "Liwa" and the day are written on the white edge.
  */
 function liwa(ctx: Ctx, W: number, H: number, s: number, photoAt: PhotoAt, when: Date) {
@@ -315,8 +316,8 @@ function liwa(ctx: Ctx, W: number, H: number, s: number, photoAt: PhotoAt, when:
   if (art) ctx.drawImage(art, 0, 0, W, H);
 
   const r = CARDS.liwa.window;
-  const pad = 16;
-  const foot = 76;
+  const pad = 18;
+  const foot = 84;
   const fw = r.w + pad * 2;
   const fh = r.h + pad + foot;
   ctx.save();
@@ -340,7 +341,7 @@ function liwa(ctx: Ctx, W: number, H: number, s: number, photoAt: PhotoAt, when:
   ctx.strokeRect(px, py, r.w, r.h);
   const day = when.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' });
   const words = `Liwa, ${day}`;
-  const size = Math.min(52, scriptSize(ctx, words, r.w * 0.82));
+  const size = Math.min(58, scriptSize(ctx, words, r.w * 0.82));
   script(ctx, words, 0, fh / 2 - foot / 2 + 2, size, 0, '#7E1F1F', null);
   ctx.restore();
 }
