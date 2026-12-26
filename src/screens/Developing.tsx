@@ -42,8 +42,6 @@ export function Developing({ work, scene, onDone }: { work: () => void; scene: S
           {xmas && <Garland />}
           <div className="facade-body">
             {xmas && <Strands />}
-            <div className="lamp lamp-left"><i /><b /></div>
-            <div className="lamp lamp-right"><i /><b /></div>
             <div className="curtain-side" />
             <div className="developing">
               <svg width="120" height="150" viewBox="0 0 120 150" fill="none" stroke="#1B1917" strokeWidth="2" strokeLinecap="round" aria-hidden>

@@ -19,10 +19,6 @@ export function Wordmark({ small = false }: { small?: boolean }) {
   );
 }
 
-function Lamp({ side }: { side: 'left' | 'right' }) {
-  return <div className={`lamp lamp-${side}`}><i /><b /></div>;
-}
-
 interface Props {
   event: EventInfo | null;
   greeting: string;
@@ -76,8 +72,6 @@ export function Landing({ event, greeting, scene, home, onEnter }: Props) {
           {xmas && <Garland />}
           <div className="facade-body">
             {xmas && <Strands />}
-            <Lamp side="left" />
-            <Lamp side="right" />
             <div className="facade-panel facade-sign">
               <div>
                 <span>COME IN</span><span>BE YOU</span><span>TAKE THREE</span><span>KEEP THEM</span>
